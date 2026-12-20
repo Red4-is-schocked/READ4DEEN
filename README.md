@@ -2,6 +2,8 @@
 
 iOS app (iOS 16+) built with SwiftUI.
 
+- Prayer times for your current location (Aladhan API), live countdown to the next prayer
+- Luxury gold and dark-green design with smooth animations
 - 114 surahs with search and "continue reading"
 - Arabic (Uthmani) text with English translation (Saheeh International)
 - Full-surah audio recitation (Mishary Alafasy), keeps playing in background

@@ -5,7 +5,10 @@ struct SurahListView: View {
     @State private var loading = true
     @State private var errorMessage: String?
     @State private var query = ""
+
     @AppStorage("lastReadSurah") private var lastRead = 0
+    @AppStorage("lastReadName") private var lastReadName = ""
+    @AppStorage("lastReadArabic") private var lastReadArabic = ""
 
     private var filtered: [Surah] {
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
@@ -24,59 +27,92 @@ struct SurahListView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if loading {
-                    ProgressView("Loading…")
-                } else if let errorMessage = errorMessage {
-                    VStack(spacing: 12) {
-                        Text(errorMessage).foregroundStyle(.secondary)
-                        Button("Try again") { Task { await load() } }
-                    }
-                } else {
-                    list
-                }
+            ZStack {
+                LuxuryBackground()
+                content
             }
-            .navigationTitle("Read4Deen")
+            .navigationTitle("Quran")
             .navigationDestination(for: SurahRoute.self) { SurahView(route: $0) }
             .searchable(text: $query, prompt: "Search surah")
         }
         .task { await load() }
     }
 
-    private var list: some View {
-        List {
-            if query.isEmpty, lastRead > 0, let last = surahs.first(where: { $0.number == lastRead }) {
-                Section("Continue reading") {
-                    NavigationLink(value: route(for: last)) {
-                        row(last)
-                    }
-                }
+    @ViewBuilder
+    private var content: some View {
+        if loading {
+            ProgressView()
+                .progressViewStyle(CircularProgressViewStyle(tint: Theme.gold))
+                .scaleEffect(1.3)
+        } else if let errorMessage = errorMessage {
+            VStack(spacing: 14) {
+                Text(errorMessage)
+                    .multilineTextAlignment(.center)
+                    .foregroundColor(Theme.cream.opacity(0.75))
+                GoldButton(title: "Try again") { Task { await load() } }
             }
-            Section {
-                ForEach(filtered) { surah in
-                    NavigationLink(value: route(for: surah)) {
-                        row(surah)
+            .padding(24)
+            .luxuryCard()
+            .padding()
+        } else {
+            ScrollView(showsIndicators: false) {
+                LazyVStack(spacing: 12) {
+                    if query.isEmpty, lastRead > 0, !lastReadName.isEmpty {
+                        NavigationLink(value: SurahRoute(number: lastRead, englishName: lastReadName, arabicName: lastReadArabic)) {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("CONTINUE READING")
+                                        .font(.system(size: 11, weight: .semibold))
+                                        .kerning(2.5)
+                                        .foregroundColor(Theme.gold.opacity(0.8))
+                                    Text(lastReadName)
+                                        .font(.serif(20))
+                                        .foregroundColor(Theme.cream)
+                                }
+                                Spacer()
+                                Text(lastReadArabic)
+                                    .font(.system(size: 24))
+                                    .foregroundStyle(Theme.goldGradient)
+                            }
+                            .padding(18)
+                            .luxuryCard(radius: 18)
+                        }
+                        .buttonStyle(PressableStyle())
+                        .fadeUp()
+                    }
+
+                    ForEach(filtered) { surah in
+                        NavigationLink(value: route(for: surah)) {
+                            row(surah)
+                        }
+                        .buttonStyle(PressableStyle())
+                        .fadeUp()
                     }
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
             }
         }
     }
 
     private func row(_ surah: Surah) -> some View {
-        HStack {
-            Text("\(surah.number)")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .frame(width: 36, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(surah.englishName).font(.headline)
+        HStack(spacing: 12) {
+            NumberBadge(number: surah.number)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(surah.englishName)
+                    .font(.serif(18, .semibold))
+                    .foregroundColor(Theme.cream)
                 Text("\(surah.englishNameTranslation) · \(surah.numberOfAyahs) ayahs")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundColor(Theme.cream.opacity(0.6))
             }
             Spacer()
-            Text(surah.name).font(.title3)
+            Text(surah.name)
+                .font(.system(size: 22))
+                .foregroundStyle(Theme.goldGradient)
         }
+        .padding(14)
+        .luxuryCard(radius: 18)
     }
 
     private func load() async {

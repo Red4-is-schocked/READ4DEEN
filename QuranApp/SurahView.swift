@@ -6,6 +6,8 @@ struct SurahView: View {
     @EnvironmentObject private var bookmarks: BookmarkStore
     @EnvironmentObject private var audio: AudioPlayer
     @AppStorage("lastReadSurah") private var lastRead = 0
+    @AppStorage("lastReadName") private var lastReadName = ""
+    @AppStorage("lastReadArabic") private var lastReadArabic = ""
     @AppStorage("arabicFontSize") private var arabicSize = 28.0
 
     @State private var rows: [AyahRow] = []
@@ -13,16 +15,26 @@ struct SurahView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        Group {
-            if loading {
-                ProgressView("Loading…")
-            } else if let errorMessage = errorMessage {
-                VStack(spacing: 12) {
-                    Text(errorMessage).foregroundStyle(.secondary)
-                    Button("Try again") { Task { await load() } }
+        ZStack {
+            LuxuryBackground()
+            Group {
+                if loading {
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle(tint: Theme.gold))
+                        .scaleEffect(1.3)
+                } else if let errorMessage = errorMessage {
+                    VStack(spacing: 14) {
+                        Text(errorMessage)
+                            .multilineTextAlignment(.center)
+                            .foregroundColor(Theme.cream.opacity(0.75))
+                        GoldButton(title: "Try again") { Task { await load() } }
+                    }
+                    .padding(24)
+                    .luxuryCard()
+                    .padding()
+                } else {
+                    content
                 }
-            } else {
-                content
             }
         }
         .navigationTitle(route.englishName)
@@ -36,14 +48,21 @@ struct SurahView: View {
                     Image(systemName: "textformat.size")
                 }
                 Button {
+                    Haptics.tap()
                     audio.toggle(surah: route.number)
                 } label: {
                     Image(systemName: isPlayingThis ? "pause.circle.fill" : "play.circle.fill")
+                        .font(.system(size: 22))
+                        .id(isPlayingThis)
+                        .transition(.scale.combined(with: .opacity))
                 }
+                .animation(.spring(response: 0.35, dampingFraction: 0.7), value: isPlayingThis)
             }
         }
         .task {
             lastRead = route.number
+            lastReadName = route.englishName
+            lastReadArabic = route.arabicName
             await load()
         }
     }
@@ -54,23 +73,36 @@ struct SurahView: View {
 
     private var content: some View {
         ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    Text(route.arabicName)
-                        .font(.system(size: 34))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 24)
+            ScrollView(showsIndicators: false) {
+                LazyVStack(spacing: 16) {
+                    VStack(spacing: 10) {
+                        Text(route.arabicName)
+                            .font(.system(size: 46))
+                            .foregroundStyle(Theme.goldGradient)
+                        Text(route.englishName)
+                            .font(.serif(18, .medium))
+                            .foregroundColor(Theme.cream.opacity(0.8))
+                        GoldRule()
+                            .padding(.horizontal, 40)
+                    }
+                    .padding(.vertical, 20)
+                    .fadeUp()
+
                     ForEach(rows) { row in
-                        ayahView(row).id(row.number)
-                        Divider()
+                        ayahView(row)
+                            .id(row.number)
+                            .fadeUp()
                     }
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 30)
             }
             .onAppear {
                 if let target = route.focusAyah {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                        proxy.scrollTo(target, anchor: .top)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                        withAnimation(.easeInOut(duration: 0.6)) {
+                            proxy.scrollTo(target, anchor: .top)
+                        }
                     }
                 }
             }
@@ -80,31 +112,42 @@ struct SurahView: View {
     private func ayahView(_ row: AyahRow) -> some View {
         let bookmark = Bookmark(surah: route.number, ayah: row.number,
                                 englishName: route.englishName, arabicName: route.arabicName)
-        return VStack(alignment: .leading, spacing: 12) {
+        let saved = bookmarks.contains(bookmark)
+
+        return VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("\(row.number)")
-                    .font(.caption.weight(.semibold))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(Capsule().fill(Color.secondary.opacity(0.15)))
+                NumberBadge(number: row.number)
                 Spacer()
                 Button {
+                    Haptics.tap()
                     bookmarks.toggle(bookmark)
                 } label: {
-                    Image(systemName: bookmarks.contains(bookmark) ? "bookmark.fill" : "bookmark")
+                    Image(systemName: saved ? "bookmark.fill" : "bookmark")
+                        .font(.system(size: 20))
+                        .foregroundStyle(Theme.goldGradient)
+                        .scaleEffect(saved ? 1.18 : 1)
+                        .animation(.spring(response: 0.35, dampingFraction: 0.5), value: saved)
+                        .frame(width: 44, height: 44)
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(PressableStyle())
             }
+
             Text(row.arabic)
                 .font(.system(size: arabicSize))
-                .lineSpacing(12)
+                .lineSpacing(14)
+                .foregroundColor(Theme.cream)
                 .environment(\.layoutDirection, .rightToLeft)
                 .frame(maxWidth: .infinity, alignment: .trailing)
+
+            GoldRule()
+
             Text(row.translation)
-                .font(.body)
-                .foregroundStyle(.secondary)
+                .font(.system(size: 16, design: .serif))
+                .lineSpacing(4)
+                .foregroundColor(Theme.cream.opacity(0.72))
         }
-        .padding(.vertical, 16)
+        .padding(18)
+        .luxuryCard(radius: 20)
     }
 
     private func load() async {
