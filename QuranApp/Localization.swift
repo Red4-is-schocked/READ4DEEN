@@ -69,7 +69,8 @@ enum Strings {
         "Paste your key here": "الصق المفتاح هنا", "Save key": "حفظ المفتاح", "Remove key": "حذف المفتاح",
         "Key saved on this device": "تم حفظ المفتاح على هذا الجهاز", "No key saved": "لا يوجد مفتاح محفوظ",
         "Model": "النموذج",
-        "Your key is stored in the iOS Keychain on this device and is only sent to Google to get Rafiq's answers.": "يُحفظ مفتاحك في سلسلة مفاتيح iOS على هذا الجهاز ولا يُرسل إلا إلى Google للحصول على إجابات رفيق."
+        "Your key is stored in the iOS Keychain on this device and is only sent to Google to get Rafiq's answers.": "يُحفظ مفتاحك في سلسلة مفاتيح iOS على هذا الجهاز ولا يُرسل إلا إلى Google للحصول على إجابات رفيق.",
+        "Fast": "سريع", "Balanced": "متوازن", "Deep": "معمّق", "Mode": "الوضع", "Quick, short answers": "إجابات قصيرة وسريعة", "Everyday answers": "إجابات عادية", "Thorough answers": "إجابات مفصّلة", "Model (Balanced mode)": "النموذج (الوضع المتوازن)"
     ]
 
     // MARK: French
@@ -123,7 +124,8 @@ enum Strings {
         "Paste your key here": "Collez votre clé ici", "Save key": "Enregistrer la clé", "Remove key": "Supprimer la clé",
         "Key saved on this device": "Clé enregistrée sur cet appareil", "No key saved": "Aucune clé enregistrée",
         "Model": "Modèle",
-        "Your key is stored in the iOS Keychain on this device and is only sent to Google to get Rafiq's answers.": "Votre clé est stockée dans le Trousseau iOS de cet appareil et n'est envoyée qu'à Google pour obtenir les réponses de Rafiq."
+        "Your key is stored in the iOS Keychain on this device and is only sent to Google to get Rafiq's answers.": "Votre clé est stockée dans le Trousseau iOS de cet appareil et n'est envoyée qu'à Google pour obtenir les réponses de Rafiq.",
+        "Fast": "Rapide", "Balanced": "Équilibré", "Deep": "Approfondi", "Mode": "Mode", "Quick, short answers": "Réponses courtes et rapides", "Everyday answers": "Réponses courantes", "Thorough answers": "Réponses détaillées", "Model (Balanced mode)": "Modèle (mode Équilibré)"
     ]
 
     // MARK: Turkish
@@ -177,7 +179,8 @@ enum Strings {
         "Paste your key here": "Anahtarınızı buraya yapıştırın", "Save key": "Anahtarı kaydet", "Remove key": "Anahtarı sil",
         "Key saved on this device": "Anahtar bu cihaza kaydedildi", "No key saved": "Kayıtlı anahtar yok",
         "Model": "Model",
-        "Your key is stored in the iOS Keychain on this device and is only sent to Google to get Rafiq's answers.": "Anahtarınız bu cihazdaki iOS Anahtar Zinciri'nde saklanır ve yalnızca Rafiq'in cevaplarını almak için Google'a gönderilir."
+        "Your key is stored in the iOS Keychain on this device and is only sent to Google to get Rafiq's answers.": "Anahtarınız bu cihazdaki iOS Anahtar Zinciri'nde saklanır ve yalnızca Rafiq'in cevaplarını almak için Google'a gönderilir.",
+        "Fast": "Hızlı", "Balanced": "Dengeli", "Deep": "Derin", "Mode": "Mod", "Quick, short answers": "Kısa ve hızlı cevaplar", "Everyday answers": "Günlük cevaplar", "Thorough answers": "Ayrıntılı cevaplar", "Model (Balanced mode)": "Model (Dengeli mod)"
     ]
 
     // MARK: Urdu
@@ -231,7 +234,8 @@ enum Strings {
         "Paste your key here": "اپنی کلید یہاں پیسٹ کریں", "Save key": "کلید محفوظ کریں", "Remove key": "کلید حذف کریں",
         "Key saved on this device": "کلید اس ڈیوائس پر محفوظ ہے", "No key saved": "کوئی کلید محفوظ نہیں",
         "Model": "ماڈل",
-        "Your key is stored in the iOS Keychain on this device and is only sent to Google to get Rafiq's answers.": "آپ کی کلید اس ڈیوائس کے iOS کی چین میں محفوظ رہتی ہے اور صرف رفیق کے جوابات کے لیے Google کو بھیجی جاتی ہے۔"
+        "Your key is stored in the iOS Keychain on this device and is only sent to Google to get Rafiq's answers.": "آپ کی کلید اس ڈیوائس کے iOS کی چین میں محفوظ رہتی ہے اور صرف رفیق کے جوابات کے لیے Google کو بھیجی جاتی ہے۔",
+        "Fast": "تیز", "Balanced": "متوازن", "Deep": "تفصیلی", "Mode": "موڈ", "Quick, short answers": "مختصر اور تیز جوابات", "Everyday answers": "عام جوابات", "Thorough answers": "تفصیلی جوابات", "Model (Balanced mode)": "ماڈل (متوازن موڈ)"
     ]
 
     // MARK: Indonesian
@@ -285,6 +289,7 @@ enum Strings {
         "Paste your key here": "Tempel kunci Anda di sini", "Save key": "Simpan kunci", "Remove key": "Hapus kunci",
         "Key saved on this device": "Kunci tersimpan di perangkat ini", "No key saved": "Belum ada kunci tersimpan",
         "Model": "Model",
-        "Your key is stored in the iOS Keychain on this device and is only sent to Google to get Rafiq's answers.": "Kunci Anda disimpan di Keychain iOS pada perangkat ini dan hanya dikirim ke Google untuk mendapatkan jawaban Rafiq."
+        "Your key is stored in the iOS Keychain on this device and is only sent to Google to get Rafiq's answers.": "Kunci Anda disimpan di Keychain iOS pada perangkat ini dan hanya dikirim ke Google untuk mendapatkan jawaban Rafiq.",
+        "Fast": "Cepat", "Balanced": "Seimbang", "Deep": "Mendalam", "Mode": "Mode", "Quick, short answers": "Jawaban singkat dan cepat", "Everyday answers": "Jawaban sehari-hari", "Thorough answers": "Jawaban rinci", "Model (Balanced mode)": "Model (mode Seimbang)"
     ]
 }

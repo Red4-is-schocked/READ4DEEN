@@ -29,6 +29,53 @@ enum AppTheme: String, CaseIterable, Identifiable {
     }
 }
 
+/// How Rafiq answers: quick and short, everyday, or thorough.
+enum AIMode: String, CaseIterable, Identifiable {
+    case fast, balanced, deep
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .fast: return L("Fast")
+        case .balanced: return L("Balanced")
+        case .deep: return L("Deep")
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .fast: return L("Quick, short answers")
+        case .balanced: return L("Everyday answers")
+        case .deep: return L("Thorough answers")
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .fast: return "bolt.fill"
+        case .balanced: return "scale.3d"
+        case .deep: return "brain.head.profile"
+        }
+    }
+
+    /// nil means "use the model typed in Settings".
+    var modelOverride: String? {
+        switch self {
+        case .fast: return "gemini-flash-lite-latest"
+        case .balanced: return nil
+        case .deep: return "gemini-pro-latest"
+        }
+    }
+
+    var styleHint: String {
+        switch self {
+        case .fast: return "MODE: FAST. Answer in one to three short sentences. No preamble, no lists. Add detail only if the person asks for it."
+        case .balanced: return "MODE: BALANCED. Follow the STYLE section above."
+        case .deep: return "MODE: DEEP. Be thorough: explain the reasoning, mention scholarly views where they differ, and give evidence from the Quran and sunnah you are sure of. Up to about eight short paragraphs."
+        }
+    }
+}
+
 struct AppLanguage: Identifiable, Hashable {
     let code: String
     let native: String
@@ -72,6 +119,10 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(geminiModel, forKey: "geminiModel") }
     }
 
+    @Published var aiMode: AIMode {
+        didSet { defaults.set(aiMode.rawValue, forKey: "aiMode") }
+    }
+
     @Published private(set) var hasKey: Bool
     @Published var showSettings = false
 
@@ -90,6 +141,7 @@ final class AppSettings: ObservableObject {
         languageCode = code
         Localizer.code = code
 
+        aiMode = AIMode(rawValue: store.string(forKey: "aiMode") ?? "") ?? .balanced
         geminiModel = store.string(forKey: "geminiModel") ?? "gemini-flash-latest"
         hasKey = !(Keychain.get("geminiKey") ?? "").isEmpty
     }

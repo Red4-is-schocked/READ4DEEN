@@ -32,7 +32,7 @@ enum GeminiService {
         }
     }
 
-    private static func systemPrompt(language: String) -> String {
+    private static func systemPrompt(language: String, mode: AIMode) -> String {
         """
         You are "Rafiq" (رفيق), a warm, gentle and respectful Muslim friend inside the Read4Deen app.
 
@@ -49,6 +49,8 @@ enum GeminiService {
 
         LANGUAGE. Write the "reply" in \(language), unless the person clearly writes in another language, then use theirs.
 
+        \(mode.styleHint)
+
         OUTPUT. Respond only with JSON that matches the schema: {"in_scope": true or false, "reply": "..."}.
         """
     }
@@ -57,11 +59,12 @@ enum GeminiService {
                     history: [Turn],
                     key: String,
                     model: String,
-                    language: String) async throws -> Reply {
+                    language: String,
+                    mode: AIMode) async throws -> Reply {
         let trimmedKey = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedKey.isEmpty else { throw GeminiError.noKey }
 
-        var modelName = model.trimmingCharacters(in: .whitespacesAndNewlines)
+        var modelName = (mode.modelOverride ?? model).trimmingCharacters(in: .whitespacesAndNewlines)
         if modelName.hasPrefix("models/") { modelName.removeFirst("models/".count) }
         if modelName.isEmpty { modelName = "gemini-flash-latest" }
 
@@ -91,7 +94,7 @@ enum GeminiService {
             "responseMimeType": "application/json",
             "responseSchema": schema
         ]
-        let system: [String: Any] = ["parts": [["text": systemPrompt(language: language)]]]
+        let system: [String: Any] = ["parts": [["text": systemPrompt(language: language, mode: mode)]]]
         let body: [String: Any] = [
             "systemInstruction": system,
             "contents": contents,
@@ -176,7 +179,8 @@ final class FriendChat: ObservableObject {
                                                     history: history,
                                                     key: settings.apiKey,
                                                     model: settings.geminiModel,
-                                                    language: AppLanguage.find(settings.languageCode).aiName)
+                                                    language: AppLanguage.find(settings.languageCode).aiName,
+                                                    mode: settings.aiMode)
             if !reply.inScope {
                 // Not about Islam or deen: angry face, no answer, and it is not kept in the context.
                 messages.append(Message(kind: .angry, text: ""))

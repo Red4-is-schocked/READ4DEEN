@@ -170,7 +170,45 @@ struct SettingsView: View {
 
             GoldRule().padding(.vertical, 4)
 
-            Text(L("Model"))
+            Text(L("Mode"))
+                .font(.serif(17, .semibold))
+                .foregroundColor(Theme.cream)
+
+            HStack(spacing: 8) {
+                ForEach(AIMode.allCases) { mode in
+                    let selected = settings.aiMode == mode
+                    Button {
+                        Haptics.tap()
+                        settings.aiMode = mode
+                    } label: {
+                        VStack(spacing: 6) {
+                            Image(systemName: mode.icon)
+                                .font(.system(size: 18))
+                            Text(mode.title)
+                                .font(.system(size: 13, weight: .semibold))
+                            Text(mode.detail)
+                                .font(.system(size: 10))
+                                .multilineTextAlignment(.center)
+                                .opacity(0.8)
+                        }
+                        .foregroundColor(selected ? Theme.onGold : Theme.cream)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .padding(.horizontal, 4)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(selected ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.gold.opacity(0.08)))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(Theme.gold.opacity(selected ? 0 : 0.3), lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(PressableStyle())
+                }
+            }
+
+            Text(L("Model (Balanced mode)"))
                 .font(.serif(17, .semibold))
                 .foregroundColor(Theme.cream)
 

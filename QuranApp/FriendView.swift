@@ -58,6 +58,27 @@ struct FriendView: View {
             .navigationTitle("Rafiq")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if settings.hasKey {
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        Menu {
+                            ForEach(AIMode.allCases) { mode in
+                                Button {
+                                    Haptics.tap()
+                                    settings.aiMode = mode
+                                } label: {
+                                    if settings.aiMode == mode {
+                                        Label("\(mode.title) · \(mode.detail)", systemImage: "checkmark")
+                                    } else {
+                                        Label("\(mode.title) · \(mode.detail)", systemImage: mode.icon)
+                                    }
+                                }
+                            }
+                        } label: {
+                            Label(settings.aiMode.title, systemImage: settings.aiMode.icon)
+                                .font(.subheadline.weight(.semibold))
+                        }
+                    }
+                }
                 if settings.hasKey && !chat.messages.isEmpty {
                     ToolbarItem(placement: .navigationBarTrailing) {
                         Button {
