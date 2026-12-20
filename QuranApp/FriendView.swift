@@ -1,0 +1,241 @@
+import SwiftUI
+
+func renderMarkdown(_ text: String) -> AttributedString {
+    let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+    return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
+}
+
+struct Shake: GeometryEffect {
+    var amount: CGFloat = 9
+    var shakes: CGFloat = 3
+    var animatableData: CGFloat
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: amount * sin(animatableData * .pi * shakes), y: 0))
+    }
+}
+
+/// Shown instead of an answer when the question is not about Islam or deen.
+struct AngryFace: View {
+    @State private var t: CGFloat = 0
+
+    var body: some View {
+        Text("😠")
+            .font(.system(size: 58))
+            .padding(18)
+            .background(
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(Color.red.opacity(0.16))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 24, style: .continuous)
+                            .strokeBorder(Color.red.opacity(0.55), lineWidth: 1)
+                    )
+            )
+            .modifier(Shake(animatableData: t))
+            .onAppear {
+                withAnimation(.linear(duration: 0.7)) { t = 1 }
+            }
+    }
+}
+
+struct FriendView: View {
+    @EnvironmentObject private var chat: FriendChat
+    @EnvironmentObject private var settings: AppSettings
+
+    @State private var draft = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                LuxuryBackground()
+                if settings.hasKey {
+                    conversation
+                } else {
+                    setupCard
+                }
+            }
+            .navigationTitle("Rafiq")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if settings.hasKey && !chat.messages.isEmpty {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button {
+                            Haptics.tap()
+                            chat.clear()
+                        } label: {
+                            Image(systemName: "trash")
+                        }
+                        .accessibilityLabel(L("Clear chat"))
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: No key yet
+
+    private var setupCard: some View {
+        VStack(spacing: 16) {
+            Text("🤲")
+                .font(.system(size: 54))
+            Text(L("Meet Rafiq"))
+                .font(.serif(24, .bold))
+                .foregroundColor(Theme.cream)
+            Text(L("Rafiq is your Muslim friend. Ask about the Quran, hadith, prayer, duas and daily life as a Muslim. Add your Gemini API key to start."))
+                .multilineTextAlignment(.center)
+                .font(.subheadline)
+                .foregroundColor(Theme.cream.opacity(0.75))
+            GoldButton(title: L("Open Settings")) {
+                settings.showSettings = true
+            }
+            if let url = URL(string: "https://aistudio.google.com/apikey") {
+                Link(L("Get a free key"), destination: url)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(Theme.gold)
+            }
+        }
+        .padding(26)
+        .luxuryCard(radius: 28)
+        .padding(20)
+        .fadeUp()
+    }
+
+    // MARK: Conversation
+
+    private var conversation: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(spacing: 12) {
+                    bubble(kind: .friend, text: L("As-salamu alaykum! I'm Rafiq, your Muslim friend. Ask me anything about Islam and deen, and I'll do my best, in sha Allah."))
+
+                    ForEach(chat.messages) { message in
+                        MessageRow(message: message)
+                            .id(message.id)
+                    }
+
+                    if chat.isSending {
+                        HStack {
+                            ProgressView()
+                                .progressViewStyle(CircularProgressViewStyle(tint: Theme.gold))
+                                .padding(14)
+                                .luxuryCard(radius: 18)
+                            Spacer()
+                        }
+                        .id("typing")
+                    }
+
+                    Color.clear.frame(height: 1).id("bottom")
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: chat.messages.count) { _ in scrollDown(proxy) }
+            .onChange(of: chat.isSending) { _ in scrollDown(proxy) }
+        }
+        .safeAreaInset(edge: .bottom) { inputBar }
+    }
+
+    private func bubble(kind: FriendChat.Message.Kind, text: String) -> some View {
+        MessageRow(message: FriendChat.Message(kind: kind, text: text))
+    }
+
+    private func scrollDown(_ proxy: ScrollViewProxy) {
+        withAnimation(.easeOut(duration: 0.3)) {
+            proxy.scrollTo("bottom", anchor: .bottom)
+        }
+    }
+
+    private var inputBar: some View {
+        HStack(alignment: .bottom, spacing: 10) {
+            TextField(L("Ask Rafiq about Islam…"), text: $draft, axis: .vertical)
+                .lineLimit(1...4)
+                .focused($focused)
+                .foregroundColor(Theme.cream)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .background(
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(Theme.card)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .stroke(Theme.gold.opacity(0.35), lineWidth: 1)
+                )
+
+            Button {
+                send()
+            } label: {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundColor(Theme.onGold)
+                    .frame(width: 46, height: 46)
+                    .background(Circle().fill(Theme.goldGradient))
+                    .opacity(canSend ? 1 : 0.45)
+            }
+            .buttonStyle(PressableStyle())
+            .disabled(!canSend)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(Theme.bgDark.opacity(0.96))
+    }
+
+    private var canSend: Bool {
+        !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !chat.isSending
+    }
+
+    private func send() {
+        let text = draft
+        draft = ""
+        Haptics.tap()
+        Task { await chat.send(text, settings: settings) }
+    }
+}
+
+struct MessageRow: View {
+    let message: FriendChat.Message
+
+    var body: some View {
+        switch message.kind {
+        case .user:
+            HStack {
+                Spacer(minLength: 48)
+                Text(renderMarkdown(message.text))
+                    .foregroundColor(Theme.onGold)
+                    .padding(14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .fill(Theme.goldGradient)
+                    )
+            }
+        case .friend:
+            HStack {
+                Text(renderMarkdown(message.text))
+                    .foregroundColor(Theme.cream)
+                    .textSelection(.enabled)
+                    .padding(14)
+                    .luxuryCard(radius: 18)
+                Spacer(minLength: 48)
+            }
+        case .angry:
+            HStack {
+                AngryFace()
+                Spacer()
+            }
+        case .error:
+            HStack {
+                Text(message.text)
+                    .font(.footnote)
+                    .foregroundColor(Theme.cream.opacity(0.85))
+                    .padding(12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(Color.orange.opacity(0.15))
+                    )
+                Spacer(minLength: 48)
+            }
+        }
+    }
+}

@@ -5,6 +5,7 @@ struct SurahListView: View {
     @State private var loading = true
     @State private var errorMessage: String?
     @State private var query = ""
+    @State private var showSaved = false
 
     @AppStorage("lastReadSurah") private var lastRead = 0
     @AppStorage("lastReadName") private var lastReadName = ""
@@ -31,9 +32,22 @@ struct SurahListView: View {
                 LuxuryBackground()
                 content
             }
-            .navigationTitle("Quran")
+            .navigationTitle(L("Quran"))
             .navigationDestination(for: SurahRoute.self) { SurahView(route: $0) }
-            .searchable(text: $query, prompt: "Search surah")
+            .searchable(text: $query, prompt: L("Search surah"))
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        Haptics.tap()
+                        showSaved = true
+                    } label: {
+                        Image(systemName: "bookmark.fill")
+                    }
+                }
+            }
+            .sheet(isPresented: $showSaved) {
+                BookmarksView().appEnvironment()
+            }
         }
         .task { await load() }
     }
@@ -49,7 +63,7 @@ struct SurahListView: View {
                 Text(errorMessage)
                     .multilineTextAlignment(.center)
                     .foregroundColor(Theme.cream.opacity(0.75))
-                GoldButton(title: "Try again") { Task { await load() } }
+                GoldButton(title: L("Try again")) { Task { await load() } }
             }
             .padding(24)
             .luxuryCard()
@@ -61,7 +75,7 @@ struct SurahListView: View {
                         NavigationLink(value: SurahRoute(number: lastRead, englishName: lastReadName, arabicName: lastReadArabic)) {
                             HStack {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text("CONTINUE READING")
+                                    Text(L("CONTINUE READING"))
                                         .font(.system(size: 11, weight: .semibold))
                                         .kerning(2.5)
                                         .foregroundColor(Theme.gold.opacity(0.8))
@@ -102,7 +116,7 @@ struct SurahListView: View {
                 Text(surah.englishName)
                     .font(.serif(18, .semibold))
                     .foregroundColor(Theme.cream)
-                Text("\(surah.englishNameTranslation) · \(surah.numberOfAyahs) ayahs")
+                Text("\(surah.englishNameTranslation) · \(surah.numberOfAyahs) \(L("ayahs"))")
                     .font(.caption)
                     .foregroundColor(Theme.cream.opacity(0.6))
             }
@@ -121,7 +135,7 @@ struct SurahListView: View {
         do {
             surahs = try await QuranService.fetchSurahs()
         } catch {
-            errorMessage = "Could not load the surah list. Check your connection."
+            errorMessage = L("Could not load the surah list. Check your connection.")
         }
         loading = false
     }

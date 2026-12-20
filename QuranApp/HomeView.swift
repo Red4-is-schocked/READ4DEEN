@@ -3,6 +3,7 @@ import UIKit
 
 struct HomeView: View {
     @EnvironmentObject private var prayer: PrayerStore
+    @EnvironmentObject private var settings: AppSettings
     @AppStorage("lastReadSurah") private var lastRead = 0
     @AppStorage("lastReadName") private var lastReadName = ""
     @AppStorage("lastReadArabic") private var lastReadArabic = ""
@@ -35,7 +36,7 @@ struct HomeView: View {
     private var header: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("As-salamu alaykum")
+                Text(L("As-salamu alaykum"))
                     .font(.serif(30, .bold))
                     .foregroundStyle(Theme.goldGradient)
                 if let data = prayer.data {
@@ -51,7 +52,7 @@ struct HomeView: View {
             }
             Spacer()
             Menu {
-                Section("Calculation method") {
+                Section(L("Calculation method")) {
                     ForEach(PrayerStore.methods) { m in
                         Button {
                             prayer.setMethod(m.id)
@@ -67,10 +68,20 @@ struct HomeView: View {
                 Button {
                     prayer.start(force: true)
                 } label: {
-                    Label("Refresh location", systemImage: "arrow.clockwise")
+                    Label(L("Refresh location"), systemImage: "arrow.clockwise")
                 }
             } label: {
                 Image(systemName: "slider.horizontal.3")
+                    .foregroundColor(Theme.gold)
+                    .padding(12)
+                    .background(Circle().fill(Theme.card))
+                    .overlay(Circle().stroke(Theme.gold.opacity(0.4), lineWidth: 1))
+            }
+            Button {
+                Haptics.tap()
+                settings.showSettings = true
+            } label: {
+                Image(systemName: "gearshape.fill")
                     .foregroundColor(Theme.gold)
                     .padding(12)
                     .background(Circle().fill(Theme.card))
@@ -82,7 +93,8 @@ struct HomeView: View {
 
     private func hijriText(_ data: PrayerData) -> String {
         let h = data.date.hijri
-        return "\(h.day) \(h.month.en) \(h.year) AH"
+        let month = Localizer.code == "ar" ? h.month.ar : h.month.en
+        return "\(h.day) \(month) \(h.year) \(L("AH"))"
     }
 
     // MARK: Main content
@@ -105,7 +117,7 @@ struct HomeView: View {
             ProgressView()
                 .progressViewStyle(CircularProgressViewStyle(tint: Theme.gold))
                 .scaleEffect(1.3)
-            Text("Finding your location…")
+            Text(L("Finding your location…"))
                 .font(.subheadline)
                 .foregroundColor(Theme.cream.opacity(0.7))
         }
@@ -119,14 +131,14 @@ struct HomeView: View {
             Image(systemName: "location.slash.fill")
                 .font(.system(size: 34))
                 .foregroundStyle(Theme.goldGradient)
-            Text("Location is off")
+            Text(L("Location is off"))
                 .font(.serif(22, .bold))
                 .foregroundColor(Theme.cream)
-            Text("Allow location access to see accurate prayer times for where you are.")
+            Text(L("Allow location access to see accurate prayer times for where you are."))
                 .multilineTextAlignment(.center)
                 .font(.subheadline)
                 .foregroundColor(Theme.cream.opacity(0.7))
-            GoldButton(title: "Open Settings") {
+            GoldButton(title: L("Open Settings")) {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     UIApplication.shared.open(url)
                 }
@@ -142,14 +154,14 @@ struct HomeView: View {
             Image(systemName: "wifi.exclamationmark")
                 .font(.system(size: 34))
                 .foregroundStyle(Theme.goldGradient)
-            Text("Couldn't load prayer times")
+            Text(L("Couldn't load prayer times"))
                 .font(.serif(22, .bold))
                 .foregroundColor(Theme.cream)
-            Text("Check your connection and location, then try again.")
+            Text(L("Check your connection and location, then try again."))
                 .multilineTextAlignment(.center)
                 .font(.subheadline)
                 .foregroundColor(Theme.cream.opacity(0.7))
-            GoldButton(title: "Try again") { prayer.start(force: true) }
+            GoldButton(title: L("Try again")) { prayer.start(force: true) }
         }
         .padding(24)
         .frame(maxWidth: .infinity)
@@ -162,7 +174,7 @@ struct HomeView: View {
         NavigationLink(value: SurahRoute(number: lastRead, englishName: lastReadName, arabicName: lastReadArabic)) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("CONTINUE READING")
+                    Text(L("CONTINUE READING"))
                         .font(.system(size: 11, weight: .semibold))
                         .kerning(2.5)
                         .foregroundColor(Theme.gold.opacity(0.8))
@@ -227,7 +239,7 @@ struct HeroCard: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Text("NEXT PRAYER")
+            Text(L("NEXT PRAYER"))
                 .font(.system(size: 12, weight: .semibold))
                 .kerning(3)
                 .foregroundColor(Theme.gold.opacity(0.85))
@@ -248,7 +260,7 @@ struct HeroCard: View {
                     Text(upcoming.next.arabic)
                         .font(.system(size: 22))
                         .foregroundStyle(Theme.goldGradient)
-                    Text(upcoming.next.name)
+                    Text(L(upcoming.next.name))
                         .font(.serif(34, .bold))
                         .foregroundColor(Theme.cream)
                     Text(schedule.timeString(upcoming.nextDate))
@@ -309,12 +321,12 @@ struct TimesCard: View {
                 }
                 Image(systemName: item.icon)
                     .font(.system(size: 16))
-                    .foregroundColor(isNext ? Theme.bgDark : Theme.gold)
+                    .foregroundColor(isNext ? Theme.onGold : Theme.gold)
             }
             .frame(width: 40, height: 40)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.name)
+                Text(L(item.name))
                     .font(.serif(19, .semibold))
                     .foregroundColor(Theme.cream)
                 Text(item.arabic)
@@ -325,10 +337,10 @@ struct TimesCard: View {
             Spacer()
 
             if isNext {
-                Text("NEXT")
+                Text(L("NEXT"))
                     .font(.system(size: 10, weight: .bold))
                     .kerning(1.5)
-                    .foregroundColor(Theme.bgDark)
+                    .foregroundColor(Theme.onGold)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(Capsule().fill(Theme.goldGradient))

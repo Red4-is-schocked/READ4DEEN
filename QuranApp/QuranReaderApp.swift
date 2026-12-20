@@ -2,9 +2,12 @@ import SwiftUI
 
 @main
 struct QuranReaderApp: App {
+    @StateObject private var settings = AppSettings.shared
     @StateObject private var bookmarks = BookmarkStore()
     @StateObject private var audio = AudioPlayer()
     @StateObject private var prayer = PrayerStore()
+    @StateObject private var dhikr = DhikrStore()
+    @StateObject private var friend = FriendChat()
 
     init() {
         Theme.applyAppearance()
@@ -13,9 +16,12 @@ struct QuranReaderApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environmentObject(settings)
                 .environmentObject(bookmarks)
                 .environmentObject(audio)
                 .environmentObject(prayer)
+                .environmentObject(dhikr)
+                .environmentObject(friend)
         }
     }
 }

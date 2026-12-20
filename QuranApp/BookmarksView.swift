@@ -2,6 +2,7 @@ import SwiftUI
 
 struct BookmarksView: View {
     @EnvironmentObject private var bookmarks: BookmarkStore
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
@@ -12,10 +13,10 @@ struct BookmarksView: View {
                         Image(systemName: "bookmark")
                             .font(.system(size: 40))
                             .foregroundStyle(Theme.goldGradient)
-                        Text("No saved ayahs yet")
+                        Text(L("No saved ayahs yet"))
                             .font(.serif(22, .bold))
                             .foregroundColor(Theme.cream)
-                        Text("Tap the bookmark icon on any ayah to keep it here.")
+                        Text(L("Tap the bookmark icon on any ayah to keep it here."))
                             .multilineTextAlignment(.center)
                             .font(.subheadline)
                             .foregroundColor(Theme.cream.opacity(0.65))
@@ -35,7 +36,12 @@ struct BookmarksView: View {
                     }
                 }
             }
-            .navigationTitle("Saved")
+            .navigationTitle(L("Saved"))
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(L("Done")) { dismiss() }
+                }
+            }
             .navigationDestination(for: SurahRoute.self) { SurahView(route: $0) }
         }
     }
@@ -50,7 +56,7 @@ struct BookmarksView: View {
                         Text(b.englishName)
                             .font(.serif(18, .semibold))
                             .foregroundColor(Theme.cream)
-                        Text("Ayah \(b.ayah)")
+                        Text("\(L("Ayah")) \(b.ayah)")
                             .font(.caption)
                             .foregroundColor(Theme.cream.opacity(0.6))
                     }

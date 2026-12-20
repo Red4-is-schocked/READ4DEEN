@@ -21,7 +21,6 @@ targets:
         CFBundleDisplayName: Read4Deen
         UILaunchScreen:
           UIColorName: LaunchBG
-        UIUserInterfaceStyle: Dark
         NSLocationWhenInUseUsageDescription: Read4Deen uses your location to calculate accurate prayer times for where you are.
         UIBackgroundModes: [audio]
         UISupportedInterfaceOrientations:

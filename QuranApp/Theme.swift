@@ -11,6 +11,26 @@ extension Color {
     }
 }
 
+extension UIColor {
+    convenience init(hex: UInt32) {
+        self.init(red: CGFloat((hex >> 16) & 0xFF) / 255,
+                  green: CGFloat((hex >> 8) & 0xFF) / 255,
+                  blue: CGFloat(hex & 0xFF) / 255,
+                  alpha: 1)
+    }
+
+    /// A colour that switches automatically between the dark and light theme.
+    static func dynamic(dark: UInt32, light: UInt32) -> UIColor {
+        UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) }
+    }
+}
+
+extension Color {
+    static func dynamic(dark: UInt32, light: UInt32) -> Color {
+        Color(uiColor: UIColor.dynamic(dark: dark, light: light))
+    }
+}
+
 extension Font {
     static func serif(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font {
         .system(size: size, weight: weight, design: .serif)
@@ -18,13 +38,27 @@ extension Font {
 }
 
 enum Theme {
-    static let bgDark = Color(hex: 0x03150F)
-    static let bgMid = Color(hex: 0x072A20)
-    static let card = Color(hex: 0x0B3A2C)
-    static let gold = Color(hex: 0xD4AF37)
-    static let goldLight = Color(hex: 0xF2D98D)
-    static let goldDeep = Color(hex: 0xA67C1F)
-    static let cream = Color(hex: 0xF5EFD9)
+    // Every colour below has a dark value and a light value.
+    static let bgDark = Color.dynamic(dark: 0x03150F, light: 0xFBF6E6)
+    static let bgMid = Color.dynamic(dark: 0x072A20, light: 0xF1E8CB)
+    static let card = Color.dynamic(dark: 0x0B3A2C, light: 0xFFFDF5)
+    static let gold = Color.dynamic(dark: 0xD4AF37, light: 0x8F6B10)
+    static let goldLight = Color.dynamic(dark: 0xF2D98D, light: 0xA87F17)
+    static let goldDeep = Color.dynamic(dark: 0xA67C1F, light: 0x6E4F0C)
+    static let cream = Color.dynamic(dark: 0xF5EFD9, light: 0x0B3A2C)
+    /// Text or icons that sit on top of a gold fill.
+    static let onGold = Color.dynamic(dark: 0x03150F, light: 0xFFF8E1)
+
+    fileprivate static let uiBg = UIColor.dynamic(dark: 0x03150F, light: 0xFBF6E6)
+    fileprivate static let uiGold = UIColor.dynamic(dark: 0xD4AF37, light: 0x8F6B10)
+    fileprivate static let uiCream = UIColor.dynamic(dark: 0xF5EFD9, light: 0x0B3A2C)
+
+    static let cardTop = Color.dynamic(dark: 0x0E4535, light: 0xFFFFFB)
+    static let cardBottom = Color.dynamic(dark: 0x082A20, light: 0xF5EDD3)
+    static let glowGreen = Color.dynamic(dark: 0x1F7A5A, light: 0xBFD9C6)
+    static let shadow = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor.black.withAlphaComponent(0.35)
+        : UIColor.black.withAlphaComponent(0.10) })
 
     static var goldGradient: LinearGradient {
         LinearGradient(colors: [goldLight, gold, goldDeep],
@@ -40,8 +74,8 @@ enum Theme {
     }
 
     static func applyAppearance() {
-        let goldUI = UIColor(gold)
-        let bgUI = UIColor(bgDark)
+        let goldUI = uiGold
+        let bgUI = uiBg
 
         let standard = UINavigationBarAppearance()
         standard.configureWithOpaqueBackground()
@@ -66,7 +100,7 @@ enum Theme {
         tab.shadowColor = goldUI.withAlphaComponent(0.25)
         UITabBar.appearance().standardAppearance = tab
         UITabBar.appearance().scrollEdgeAppearance = tab
-        UITabBar.appearance().unselectedItemTintColor = UIColor(cream).withAlphaComponent(0.45)
+        UITabBar.appearance().unselectedItemTintColor = uiCream.withAlphaComponent(0.45)
     }
 }
 
@@ -76,7 +110,7 @@ struct LuxuryBackground: View {
             LinearGradient(colors: [Theme.bgMid, Theme.bgDark], startPoint: .top, endPoint: .bottom)
             RadialGradient(colors: [Theme.gold.opacity(0.14), Color.clear],
                            center: .topTrailing, startRadius: 10, endRadius: 380)
-            RadialGradient(colors: [Color(hex: 0x1F7A5A).opacity(0.25), Color.clear],
+            RadialGradient(colors: [Theme.glowGreen.opacity(0.25), Color.clear],
                            center: .bottomLeading, startRadius: 10, endRadius: 420)
         }
         .ignoresSafeArea()
@@ -89,8 +123,8 @@ struct LuxuryCard: ViewModifier {
     func body(content: Content) -> some View {
         content.background(
             RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(LinearGradient(colors: [Color(hex: 0x0E4535).opacity(0.95),
-                                              Color(hex: 0x082A20).opacity(0.95)],
+                .fill(LinearGradient(colors: [Theme.cardTop.opacity(0.95),
+                                              Theme.cardBottom.opacity(0.95)],
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
                 .overlay(
                     RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -100,7 +134,7 @@ struct LuxuryCard: ViewModifier {
                                                      startPoint: .topLeading, endPoint: .bottomTrailing),
                                       lineWidth: 1)
                 )
-                .shadow(color: Color.black.opacity(0.35), radius: 14, x: 0, y: 8)
+                .shadow(color: Theme.shadow, radius: 14, x: 0, y: 8)
         )
     }
 }
@@ -182,7 +216,7 @@ struct GoldButton: View {
         Button(action: action) {
             Text(title)
                 .font(.headline)
-                .foregroundColor(Theme.bgDark)
+                .foregroundColor(Theme.onGold)
                 .padding(.horizontal, 26)
                 .padding(.vertical, 12)
                 .background(Capsule().fill(Theme.goldGradient))
@@ -194,5 +228,17 @@ struct GoldButton: View {
 enum Haptics {
     static func tap() {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    static func press() {
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+    }
+
+    static func success() {
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+
+    static func error() {
+        UINotificationFeedbackGenerator().notificationOccurred(.error)
     }
 }

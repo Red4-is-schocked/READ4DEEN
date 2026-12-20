@@ -7,8 +7,13 @@ iOS app (iOS 16+) built with SwiftUI.
 - 114 surahs with search and "continue reading"
 - Arabic (Uthmani) text with English translation (Saheeh International)
 - Full-surah audio recitation (Mishary Alafasy), keeps playing in background
-- Bookmarks per ayah, adjustable Arabic text size, dark mode
+- Bookmarks per ayah (button at the top of the Quran tab), adjustable Arabic text size
 - Works offline for any surah you have already opened
+- **Dhikr tab**: tasbih and istighfar counters (targets, rounds, lifetime total, haptics)
+- **Quotes tab**: a random ayah (Arabic + translation) every time you open the tab, with save and share
+- **Rafiq tab**: a Muslim AI friend powered by Gemini. Questions outside Islam and deen get an angry face and no answer
+- **Settings** (gear on the Home screen): theme (system / light / dark), app language (English, Arabic, French, Turkish, Urdu, Indonesian), Gemini API key
+- The translation under the Arabic text follows the app language
 
 Data: https://alquran.cloud (text and audio are fetched, never retyped).
 
@@ -22,3 +27,9 @@ The IPA is unsigned. Sign and install it with AltStore, Sideloadly, or similar.
 
 The Xcode project is generated from `project.yml` by XcodeGen during the build.
 To change the bundle ID, edit `PRODUCT_BUNDLE_IDENTIFIER` in `project.yml`.
+
+## Gemini API key (Rafiq)
+
+Do not put the key in the code or in the GitHub repo. Open the app, tap the gear on Home, paste the key
+(free at https://aistudio.google.com/apikey) and tap Save key. It is kept in the iOS Keychain on the phone.
+The model name in Settings defaults to `gemini-flash-latest`; change it there if Google renames models.

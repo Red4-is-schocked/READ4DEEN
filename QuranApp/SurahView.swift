@@ -27,7 +27,7 @@ struct SurahView: View {
                         Text(errorMessage)
                             .multilineTextAlignment(.center)
                             .foregroundColor(Theme.cream.opacity(0.75))
-                        GoldButton(title: "Try again") { Task { await load() } }
+                        GoldButton(title: L("Try again")) { Task { await load() } }
                     }
                     .padding(24)
                     .luxuryCard()
@@ -42,8 +42,8 @@ struct SurahView: View {
         .toolbar {
             ToolbarItemGroup(placement: .navigationBarTrailing) {
                 Menu {
-                    Button("Larger text") { arabicSize = min(arabicSize + 2, 44) }
-                    Button("Smaller text") { arabicSize = max(arabicSize - 2, 20) }
+                    Button(L("Larger text")) { arabicSize = min(arabicSize + 2, 44) }
+                    Button(L("Smaller text")) { arabicSize = max(arabicSize - 2, 20) }
                 } label: {
                     Image(systemName: "textformat.size")
                 }
@@ -138,6 +138,7 @@ struct SurahView: View {
                 .foregroundColor(Theme.cream)
                 .environment(\.layoutDirection, .rightToLeft)
                 .frame(maxWidth: .infinity, alignment: .trailing)
+                .environment(\.layoutDirection, .leftToRight)
 
             GoldRule()
 
@@ -156,7 +157,7 @@ struct SurahView: View {
         do {
             rows = try await QuranService.fetchAyahs(surah: route.number)
         } catch {
-            errorMessage = "Could not load this surah. Check your connection."
+            errorMessage = L("Could not load this surah. Check your connection.")
         }
         loading = false
     }
