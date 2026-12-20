@@ -83,13 +83,6 @@ struct QuoteView: View {
 
             GoldRule()
 
-            Text(q.translation)
-                .font(.system(size: 17, design: .serif))
-                .italic()
-                .lineSpacing(5)
-                .multilineTextAlignment(.center)
-                .foregroundColor(Theme.cream.opacity(0.82))
-
             Text("\(q.surahEnglish) · \(q.surah):\(q.ayah)")
                 .font(.system(size: 13, weight: .semibold))
                 .kerning(1)
@@ -137,7 +130,7 @@ struct QuoteView: View {
     }
 
     private func shareText(_ q: Quote) -> String {
-        "\(q.arabic)\n\n\(q.translation)\n\n— \(q.surahEnglish) \(q.surah):\(q.ayah)\nRead4Deen"
+        "\(q.arabic)\n\n— \(q.surahEnglish) \(q.surah):\(q.ayah)\nRead4Deen"
     }
 
     private func loadNew() async {

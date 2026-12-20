@@ -5,15 +5,14 @@ iOS app (iOS 16+) built with SwiftUI.
 - Prayer times for your current location (Aladhan API), live countdown to the next prayer
 - Luxury gold and dark-green design with smooth animations
 - 114 surahs with search and "continue reading"
-- Arabic (Uthmani) text with English translation (Saheeh International)
+- Arabic (Uthmani) text only, no translation
 - Full-surah audio recitation (Mishary Alafasy), keeps playing in background
 - Bookmarks per ayah (button at the top of the Quran tab), adjustable Arabic text size
 - Works offline for any surah you have already opened
 - **Dhikr tab**: tasbih and istighfar counters (targets, rounds, lifetime total, haptics)
-- **Quotes tab**: a random ayah (Arabic + translation) every time you open the tab, with save and share
+- **Quotes tab**: a random ayah (Arabic only) every time you open the tab, with save and share
 - **Rafiq tab**: a Muslim AI friend powered by Gemini. Questions outside Islam and deen get an angry face and no answer
 - **Settings** (gear on the Home screen): theme (system / light / dark), app language (English, Arabic, French, Turkish, Urdu, Indonesian), Gemini API key
-- The translation under the Arabic text follows the app language
 
 Data: https://alquran.cloud (text and audio are fetched, never retyped).
 

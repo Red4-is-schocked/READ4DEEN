@@ -26,7 +26,6 @@ struct APIResponse<T: Codable>: Codable {
 struct AyahRow: Identifiable, Hashable {
     let number: Int
     let arabic: String
-    let translation: String
     var id: Int { number }
 }
 

@@ -140,12 +140,6 @@ struct SurahView: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .environment(\.layoutDirection, .leftToRight)
 
-            GoldRule()
-
-            Text(row.translation)
-                .font(.system(size: 16, design: .serif))
-                .lineSpacing(4)
-                .foregroundColor(Theme.cream.opacity(0.72))
         }
         .padding(18)
         .luxuryCard(radius: 20)
