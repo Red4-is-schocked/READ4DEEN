@@ -96,3 +96,27 @@ extension QuranService {
         throw lastError
     }
 }
+
+// MARK: - A chosen verse and its translation
+
+extension QuranService {
+    static func quote(reference: String) async throws -> Quote {
+        let verse: APIQuoteAyah = try await ayah(reference, edition: "quran-uthmani")
+        return Quote(id: reference, arabic: verse.text, surah: verse.surah.number,
+                     surahArabic: verse.surah.name, surahEnglish: verse.surah.englishName,
+                     ayah: verse.numberInSurah)
+    }
+
+    static func translation(reference: String, edition: String) async throws -> String {
+        try await ayah(reference, edition: edition).text
+    }
+
+    private static func ayah(_ reference: String, edition: String) async throws -> APIQuoteAyah {
+        guard let url = URL(string: "https://api.alquran.cloud/v1/ayah/\(reference)/\(edition)") else {
+            throw URLError(.badURL)
+        }
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+        return try JSONDecoder().decode(APIResponse<APIQuoteAyah>.self, from: data).data
+    }
+}

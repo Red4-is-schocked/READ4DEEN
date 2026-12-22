@@ -44,6 +44,7 @@ struct FriendView: View {
 
     @State private var draft = ""
     @FocusState private var focused: Bool
+    @State private var showChats = false
 
     var body: some View {
         NavigationStack {
@@ -79,17 +80,31 @@ struct FriendView: View {
                         }
                     }
                 }
-                if settings.hasKey && !chat.messages.isEmpty {
-                    ToolbarItem(placement: .navigationBarTrailing) {
+                if settings.hasKey {
+                    ToolbarItemGroup(placement: .navigationBarTrailing) {
                         Button {
                             Haptics.tap()
-                            chat.clear()
+                            showChats = true
                         } label: {
-                            Image(systemName: "trash")
+                            Image(systemName: "clock.arrow.circlepath")
                         }
-                        .accessibilityLabel(L("Clear chat"))
+                        .accessibilityLabel(L("Chats"))
+
+                        Button {
+                            Haptics.tap()
+                            chat.newChat()
+                        } label: {
+                            Image(systemName: "square.and.pencil")
+                        }
+                        .accessibilityLabel(L("New chat"))
                     }
                 }
+            }
+            .sheet(isPresented: $showChats) {
+                ChatListView()
+                    .appEnvironment()
+                    .environmentObject(chat)
+                    .environmentObject(settings)
             }
         }
     }
@@ -256,6 +271,51 @@ struct MessageRow: View {
                             .fill(Color.orange.opacity(0.15))
                     )
                 Spacer(minLength: 48)
+            }
+        }
+    }
+}
+
+/// Saved conversations. Tap one to continue it, swipe to delete it.
+struct ChatListView: View {
+    @EnvironmentObject private var chat: FriendChat
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if chat.conversations.isEmpty {
+                    Text(L("No saved chats yet"))
+                        .foregroundColor(.secondary)
+                } else {
+                    List {
+                        ForEach(chat.conversations) { conversation in
+                            Button {
+                                chat.open(conversation.id)
+                                dismiss()
+                            } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(conversation.title)
+                                        .lineLimit(2)
+                                        .foregroundColor(.primary)
+                                    Text(conversation.updated, style: .date)
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                }
+                            }
+                        }
+                        .onDelete { offsets in
+                            chat.delete(offsets.map { chat.conversations[$0].id })
+                        }
+                    }
+                }
+            }
+            .navigationTitle(L("Chats"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(L("Done")) { dismiss() }
+                }
             }
         }
     }

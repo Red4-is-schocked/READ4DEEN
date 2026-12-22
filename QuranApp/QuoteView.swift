@@ -5,6 +5,13 @@ struct QuoteView: View {
     let trigger: Int
 
     @EnvironmentObject private var bookmarks: BookmarkStore
+    @EnvironmentObject private var settings: AppSettings
+
+    @State private var mood = Mood.any
+    @State private var note = ""
+    @State private var support = false
+    @State private var request = 0
+    @State private var storyQuote: Quote?
 
     @State private var quote: Quote?
     @State private var loading = false
@@ -14,13 +21,71 @@ struct QuoteView: View {
         NavigationStack {
             ZStack {
                 LuxuryBackground()
-                content
+                VStack(spacing: 8) {
+                    moodBar
+                    content
+                        .frame(maxHeight: .infinity)
+                }
             }
             .navigationTitle(L("Quotes"))
         }
         .task { if quote == nil { await loadNew() } }
         .onChange(of: trigger) { _ in
             Task { await loadNew() }
+        }
+        .sheet(item: $storyQuote) { item in
+            StoryShareView(quote: item)
+                .appEnvironment()
+                .environmentObject(settings)
+        }
+    }
+
+    private var moodBar: some View {
+        VStack(spacing: 8) {
+            Text(L("How do you feel?"))
+                .font(.footnote)
+                .foregroundColor(Theme.cream.opacity(0.75))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Mood.allCases) { option in
+                        Button {
+                            Haptics.tap()
+                            mood = option
+                            note = ""
+                            support = false
+                            Task { await loadNew() }
+                        } label: {
+                            Text("\(option.emoji) \(option.title)")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundColor(mood == option ? Theme.onGold : Theme.cream)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 9)
+                                .background(Capsule().fill(mood == option ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.card)))
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+            if mood != .any && settings.hasKey {
+                HStack {
+                    TextField(L("Tell me more (optional)"), text: $note)
+                        .textFieldStyle(.roundedBorder)
+                        .submitLabel(.go)
+                        .onSubmit { Task { await loadNew() } }
+                    Button(L("Find my verse")) { Task { await loadNew() } }
+                        .font(.footnote.weight(.semibold))
+                }
+                .padding(.horizontal, 16)
+            }
+            if support {
+                Text(L("You are not alone. If you are in danger or thinking of hurting yourself, call emergency services now or talk to someone you trust."))
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .foregroundColor(Theme.cream)
+                    .padding(10)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.orange.opacity(0.2)))
+                    .padding(.horizontal, 16)
+            }
         }
     }
 
@@ -118,7 +183,10 @@ struct QuoteView: View {
                 Task { await loadNew() }
             }
 
-            ShareLink(item: shareText(q)) {
+            Button {
+                Haptics.tap()
+                storyQuote = q
+            } label: {
                 Image(systemName: "square.and.arrow.up")
                     .font(.system(size: 20))
                     .foregroundStyle(Theme.goldGradient)
@@ -129,21 +197,44 @@ struct QuoteView: View {
         }
     }
 
-    private func shareText(_ q: Quote) -> String {
-        "\(q.arabic)\n\n— \(q.surahEnglish) \(q.surah):\(q.ayah)\nRead4Deen"
-    }
-
+    /// Only the newest request may change the screen, so fast taps on moods stay correct.
     private func loadNew() async {
-        guard !loading else { return }
+        request += 1
+        let mine = request
         loading = true
         failed = false
+        let chosen = mood
+        let words = note.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
-            let next = try await QuranService.randomQuote()
+            let next: Quote
+            var needsSupport = false
+            if chosen == .any {
+                next = try await QuranService.randomQuote()
+            } else {
+                let candidates = chosen.verses.filter { $0 != quote?.id }
+                var reference = candidates.randomElement() ?? chosen.verses[0]
+                if !words.isEmpty && settings.hasKey {
+                    do {
+                        let pick = try await GeminiService.pickVerse(mood: chosen, note: words,
+                                                                     candidates: candidates, key: settings.apiKey)
+                        if candidates.contains(pick.reference) { reference = pick.reference }
+                        needsSupport = pick.needsSupport
+                    } catch {
+                        // The AI could not check the words, so show the support line to be safe.
+                        needsSupport = true
+                    }
+                }
+                next = try await QuranService.quote(reference: reference)
+            }
+            guard mine == request else { return }
+            support = needsSupport
             withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
                 quote = next
             }
         } catch {
-            if quote == nil { failed = true }
+            guard mine == request else { return }
+            quote = nil
+            failed = true
         }
         loading = false
     }

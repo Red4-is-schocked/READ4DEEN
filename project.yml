@@ -23,6 +23,7 @@ targets:
           UIColorName: LaunchBG
         NSLocationWhenInUseUsageDescription: Read4Deen uses your location to calculate accurate prayer times for where you are.
         UIBackgroundModes: [audio]
+        LSApplicationQueriesSchemes: [instagram-stories]
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

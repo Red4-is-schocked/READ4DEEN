@@ -10,8 +10,8 @@ iOS app (iOS 16+) built with SwiftUI.
 - Bookmarks per ayah (button at the top of the Quran tab), adjustable Arabic text size
 - Works offline for any surah you have already opened
 - **Dhikr tab**: tasbih and istighfar counters (targets, rounds, lifetime total, haptics)
-- **Quotes tab**: a random ayah (Arabic only) every time you open the tab, with save and share
-- **Rafiq tab**: a Muslim AI friend powered by Gemini. Questions outside Islam and deen get an angry face and no answer
+- **Quotes tab**: a random ayah (Arabic only) every time you open the tab, with save and share. Pick a mood to get a matching verse (AI helps if you describe how you feel), and design an Instagram story with translation
+- **Rafiq tab**: a Muslim AI friend powered by Gemini. Questions outside Islam and deen get an angry face and no answer. Chats are saved on the phone, and Rafiq replies in the language you write in
 - **Settings** (gear on the Home screen): theme (system / light / dark), app language (English, Arabic, French, Turkish, Urdu, Indonesian), Gemini API key
 
 Data: https://alquran.cloud (text and audio are fetched, never retyped).

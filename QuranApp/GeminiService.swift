@@ -47,7 +47,7 @@ enum GeminiService {
 
         STYLE. Speak like a kind friend, not a lecturer. Keep answers short: usually two to five short paragraphs. Light markdown (bold) is allowed, no headings or tables.
 
-        LANGUAGE. Write the "reply" in \(language), unless the person clearly writes in another language, then use theirs.
+        LANGUAGE. Always write the "reply" in the same language as the person's latest message, whatever language that is, even if earlier messages or the app use another one. Match dialects (for example Moroccan Darija) and the script they use, including Arabic written in Latin letters. Quran quotes may stay in Arabic, followed by the meaning in their language. Only if the message has no recognisable language (such as only emoji or numbers), use \(language).
 
         \(mode.styleHint)
 
@@ -146,23 +146,88 @@ enum GeminiService {
     }
 }
 
-/// State of the conversation with Rafiq (kept in memory while the app is open).
+/// Rafiq's conversations, saved on this device so they are still there after closing the app.
 final class FriendChat: ObservableObject {
-    struct Message: Identifiable, Equatable {
-        enum Kind { case user, friend, angry, error }
-        let id = UUID()
+    struct Message: Identifiable, Equatable, Codable {
+        enum Kind: String, Codable { case user, friend, angry, error }
+        var id = UUID()
         let kind: Kind
         let text: String
     }
 
-    @Published private(set) var messages: [Message] = []
+    struct Conversation: Identifiable, Codable {
+        var id = UUID()
+        var messages: [Message] = []
+        var updated = Date()
+
+        /// The first thing the person asked.
+        var title: String { messages.first { $0.kind == .user }?.text ?? "" }
+
+        /// Only answered questions are sent back to Gemini as context (last 16 turns).
+        var history: [GeminiService.Turn] {
+            var turns: [GeminiService.Turn] = []
+            var question: String?
+            for message in messages {
+                if message.kind == .user {
+                    question = message.text
+                } else if message.kind == .friend, let asked = question {
+                    turns.append(GeminiService.Turn(isUser: true, text: asked))
+                    turns.append(GeminiService.Turn(isUser: false, text: message.text))
+                    question = nil
+                }
+            }
+            return Array(turns.suffix(16))
+        }
+    }
+
+    /// Newest first.
+    @Published private(set) var conversations: [Conversation] = []
+    /// nil means a new chat that has no messages yet.
+    @Published private(set) var currentID: UUID?
     @Published private(set) var isSending = false
 
-    private var history: [GeminiService.Turn] = []
+    var messages: [Message] {
+        conversations.first { $0.id == currentID }?.messages ?? []
+    }
 
-    func clear() {
-        messages = []
-        history = []
+    private let file: URL = {
+        let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appendingPathComponent("rafiq-chats.json")
+    }()
+
+    init() {
+        if let data = try? Data(contentsOf: file),
+           let saved = try? JSONDecoder().decode([Conversation].self, from: data) {
+            conversations = saved
+            currentID = saved.first?.id
+        }
+    }
+
+    func newChat() { currentID = nil }
+
+    func open(_ id: UUID) { currentID = id }
+
+    func delete(_ ids: [UUID]) {
+        conversations.removeAll { ids.contains($0.id) }
+        if let current = currentID, ids.contains(current) { currentID = nil }
+        save()
+    }
+
+    /// Adds a message to one conversation and moves it to the top. Ignored if it was deleted meanwhile.
+    private func append(_ message: Message, to id: UUID) {
+        guard let index = conversations.firstIndex(where: { $0.id == id }) else { return }
+        var conversation = conversations.remove(at: index)
+        conversation.messages.append(message)
+        conversation.updated = Date()
+        conversations.insert(conversation, at: 0)
+        save()
+    }
+
+    private func save() {
+        if let data = try? JSONEncoder().encode(conversations) {
+            try? data.write(to: file, options: .atomic)
+        }
     }
 
     @MainActor
@@ -170,7 +235,15 @@ final class FriendChat: ObservableObject {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !isSending else { return }
 
-        messages.append(Message(kind: .user, text: text))
+        if currentID == nil {
+            let conversation = Conversation()
+            conversations.insert(conversation, at: 0)
+            currentID = conversation.id
+        }
+        guard let id = currentID,
+              let history = conversations.first(where: { $0.id == id })?.history else { return }
+
+        append(Message(kind: .user, text: text), to: id)
         isSending = true
         defer { isSending = false }
 
@@ -183,21 +256,18 @@ final class FriendChat: ObservableObject {
                                                     mode: settings.aiMode)
             if !reply.inScope {
                 // Not about Islam or deen: angry face, no answer, and it is not kept in the context.
-                messages.append(Message(kind: .angry, text: ""))
+                append(Message(kind: .angry, text: ""), to: id)
                 Haptics.error()
             } else if reply.text.isEmpty {
-                messages.append(Message(kind: .error, text: L("Rafiq sent an empty answer. Please try again.")))
+                append(Message(kind: .error, text: L("Rafiq sent an empty answer. Please try again.")), to: id)
             } else {
-                messages.append(Message(kind: .friend, text: reply.text))
-                history.append(GeminiService.Turn(isUser: true, text: text))
-                history.append(GeminiService.Turn(isUser: false, text: reply.text))
-                if history.count > 16 { history.removeFirst(history.count - 16) }
+                append(Message(kind: .friend, text: reply.text), to: id)
                 Haptics.tap()
             }
         } catch {
             let message = (error as? LocalizedError)?.errorDescription
                 ?? L("Couldn't reach Rafiq. Check your connection and API key.")
-            messages.append(Message(kind: .error, text: message))
+            append(Message(kind: .error, text: message), to: id)
         }
     }
 }
