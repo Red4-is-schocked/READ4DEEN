@@ -16,6 +16,7 @@ struct QuranReaderApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .adhanNotifications()
                 .environmentObject(settings)
                 .environmentObject(bookmarks)
                 .environmentObject(audio)

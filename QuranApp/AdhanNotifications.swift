@@ -17,6 +17,115 @@ private let soundsFolder = FileManager.default
     .urls(for: .libraryDirectory, in: .userDomainMask)[0]
     .appendingPathComponent("Sounds")
 
+// MARK: - Translations (prayer names come from Localization.swift)
+
+private let adhanText: [String: [String: String]] = [
+    "ar": [
+        "Prayer notifications": "تنبيهات الصلاة",
+        "Reminder 5 minutes before": "تذكير قبل 5 دقائق",
+        "Athan at prayer time": "الأذان عند وقت الصلاة",
+        "Test": "تجربة",
+        "Stop athan": "إيقاف الأذان",
+        "in 5 minutes": "بعد 5 دقائق",
+        "Get ready for prayer.": "استعد للصلاة.",
+        "Time to pray:": "حان وقت صلاة",
+        "Tap to hear the full athan.": "اضغط لسماع الأذان كاملاً.",
+        "Prayer in 5 minutes": "الصلاة بعد 5 دقائق",
+        "Athan test": "تجربة الأذان",
+        "Notifications are off. Allow them in iPhone Settings > Read4Deen.": "التنبيهات متوقفة. فعّلها من إعدادات الآيفون > Read4Deen.",
+        "Waiting for your location...": "في انتظار موقعك...",
+        "Preparing athan...": "جارٍ تجهيز الأذان...",
+        "Couldn't load prayer times. Check your internet.": "تعذّر تحميل أوقات الصلاة. تحقق من الإنترنت.",
+        "Test sent. Lock your phone now.": "أُرسلت التجربة. اقفل هاتفك الآن.",
+        "Scheduled, but the athan didn't download. Using the normal sound.": "تمت الجدولة، لكن لم يُحمّل الأذان. سيُستخدم الصوت العادي.",
+        "Notifications are scheduled.": "تمت جدولة التنبيهات.",
+    ],
+    "fr": [
+        "Prayer notifications": "Notifications de prière",
+        "Reminder 5 minutes before": "Rappel 5 minutes avant",
+        "Athan at prayer time": "Adhan à l'heure de la prière",
+        "Test": "Tester",
+        "Stop athan": "Arrêter l'adhan",
+        "in 5 minutes": "dans 5 minutes",
+        "Get ready for prayer.": "Préparez-vous pour la prière.",
+        "Time to pray:": "C'est l'heure de la prière :",
+        "Tap to hear the full athan.": "Touchez pour écouter l'adhan complet.",
+        "Prayer in 5 minutes": "Prière dans 5 minutes",
+        "Athan test": "Test de l'adhan",
+        "Notifications are off. Allow them in iPhone Settings > Read4Deen.": "Notifications désactivées. Activez-les dans Réglages > Read4Deen.",
+        "Waiting for your location...": "En attente de votre position...",
+        "Preparing athan...": "Préparation de l'adhan...",
+        "Couldn't load prayer times. Check your internet.": "Impossible de charger les horaires. Vérifiez internet.",
+        "Test sent. Lock your phone now.": "Test envoyé. Verrouillez votre téléphone.",
+        "Scheduled, but the athan didn't download. Using the normal sound.": "Programmé, mais l'adhan n'a pas été téléchargé. Son normal utilisé.",
+        "Notifications are scheduled.": "Notifications programmées.",
+    ],
+    "tr": [
+        "Prayer notifications": "Namaz bildirimleri",
+        "Reminder 5 minutes before": "5 dakika önce hatırlat",
+        "Athan at prayer time": "Namaz vaktinde ezan",
+        "Test": "Dene",
+        "Stop athan": "Ezanı durdur",
+        "in 5 minutes": "5 dakika sonra",
+        "Get ready for prayer.": "Namaza hazırlanın.",
+        "Time to pray:": "Namaz vakti:",
+        "Tap to hear the full athan.": "Ezanın tamamı için dokunun.",
+        "Prayer in 5 minutes": "Namaza 5 dakika kaldı",
+        "Athan test": "Ezan denemesi",
+        "Notifications are off. Allow them in iPhone Settings > Read4Deen.": "Bildirimler kapalı. iPhone Ayarlar > Read4Deen'den açın.",
+        "Waiting for your location...": "Konumunuz bekleniyor...",
+        "Preparing athan...": "Ezan hazırlanıyor...",
+        "Couldn't load prayer times. Check your internet.": "Vakitler yüklenemedi. İnterneti kontrol edin.",
+        "Test sent. Lock your phone now.": "Deneme gönderildi. Telefonu kilitleyin.",
+        "Scheduled, but the athan didn't download. Using the normal sound.": "Planlandı ama ezan indirilemedi. Normal ses kullanılacak.",
+        "Notifications are scheduled.": "Bildirimler planlandı.",
+    ],
+    "ur": [
+        "Prayer notifications": "نماز کی اطلاعات",
+        "Reminder 5 minutes before": "5 منٹ پہلے یاد دہانی",
+        "Athan at prayer time": "نماز کے وقت اذان",
+        "Test": "آزمائیں",
+        "Stop athan": "اذان روکیں",
+        "in 5 minutes": "5 منٹ بعد",
+        "Get ready for prayer.": "نماز کی تیاری کریں۔",
+        "Time to pray:": "نماز کا وقت:",
+        "Tap to hear the full athan.": "پوری اذان سننے کے لیے دبائیں۔",
+        "Prayer in 5 minutes": "5 منٹ بعد نماز",
+        "Athan test": "اذان کی آزمائش",
+        "Notifications are off. Allow them in iPhone Settings > Read4Deen.": "اطلاعات بند ہیں۔ iPhone Settings > Read4Deen میں آن کریں۔",
+        "Waiting for your location...": "آپ کے مقام کا انتظار...",
+        "Preparing athan...": "اذان تیار ہو رہی ہے...",
+        "Couldn't load prayer times. Check your internet.": "اوقات لوڈ نہیں ہوئے۔ انٹرنیٹ چیک کریں۔",
+        "Test sent. Lock your phone now.": "آزمائش بھیج دی گئی۔ فون لاک کریں۔",
+        "Scheduled, but the athan didn't download. Using the normal sound.": "طے ہو گیا، مگر اذان ڈاؤن لوڈ نہیں ہوئی۔ عام آواز استعمال ہوگی۔",
+        "Notifications are scheduled.": "اطلاعات طے ہو گئیں۔",
+    ],
+    "id": [
+        "Prayer notifications": "Notifikasi salat",
+        "Reminder 5 minutes before": "Pengingat 5 menit sebelumnya",
+        "Athan at prayer time": "Azan saat waktu salat",
+        "Test": "Coba",
+        "Stop athan": "Hentikan azan",
+        "in 5 minutes": "5 menit lagi",
+        "Get ready for prayer.": "Bersiaplah untuk salat.",
+        "Time to pray:": "Waktunya salat:",
+        "Tap to hear the full athan.": "Ketuk untuk mendengar azan lengkap.",
+        "Prayer in 5 minutes": "Salat 5 menit lagi",
+        "Athan test": "Uji azan",
+        "Notifications are off. Allow them in iPhone Settings > Read4Deen.": "Notifikasi mati. Aktifkan di Pengaturan iPhone > Read4Deen.",
+        "Waiting for your location...": "Menunggu lokasi Anda...",
+        "Preparing athan...": "Menyiapkan azan...",
+        "Couldn't load prayer times. Check your internet.": "Gagal memuat jadwal salat. Periksa internet.",
+        "Test sent. Lock your phone now.": "Uji terkirim. Kunci ponsel Anda.",
+        "Scheduled, but the athan didn't download. Using the normal sound.": "Terjadwal, tetapi azan gagal diunduh. Memakai suara biasa.",
+        "Notifications are scheduled.": "Notifikasi sudah dijadwalkan.",
+    ],
+]
+
+private func tr(_ key: String) -> String {
+    adhanText[Localizer.code]?[key] ?? L(key)
+}
+
 private struct TimingsResponse: Decodable {
     struct Payload: Decodable { let timings: [String: String] }
     let data: Payload
@@ -47,7 +156,7 @@ final class AdhanManager: NSObject, ObservableObject {
     func refresh() {
         job?.cancel()
         guard reminderOn || adhanOn else {
-            center.removeAllPendingNotificationRequests()
+            job = Task { await removeScheduled() }
             player?.stop()
             status = ""
             return
@@ -55,7 +164,7 @@ final class AdhanManager: NSObject, ObservableObject {
         job = Task {
             let allowed = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
             guard allowed else {
-                status = "Notifications are off. Allow them in iPhone Settings > Read4Deen."
+                status = tr("Notifications are off. Allow them in iPhone Settings > Read4Deen.")
                 return
             }
             if location.authorizationStatus == .notDetermined {
@@ -67,10 +176,17 @@ final class AdhanManager: NSObject, ObservableObject {
         }
     }
 
+    private func removeScheduled() async {
+        let ids = await center.pendingNotificationRequests()
+            .map(\.identifier)
+            .filter { !$0.hasSuffix("-test") }
+        center.removePendingNotificationRequests(withIdentifiers: ids)
+    }
+
     private func schedule() async {
         let defaults = UserDefaults.standard
         guard defaults.object(forKey: "adhanLat") != nil else {
-            status = "Waiting for your location..."
+            status = tr("Waiting for your location...")
             return
         }
         let lat = defaults.double(forKey: "adhanLat")
@@ -78,7 +194,7 @@ final class AdhanManager: NSObject, ObservableObject {
 
         var soundReady = false
         if adhanOn {
-            status = "Preparing athan..."
+            status = tr("Preparing athan...")
             soundReady = await Self.prepareSound()
         }
 
@@ -96,7 +212,7 @@ final class AdhanManager: NSObject, ObservableObject {
             var link = "https://api.aladhan.com/v1/timings/\(dayFormat.string(from: day))"
             link += "?latitude=\(lat)&longitude=\(lon)&iso8601=true"
             // Same calculation method as the prayer screen, if one was chosen.
-            if let method = defaults.object(forKey: "prayerMethodManual") as? Int, method > 0 {
+            if let method = defaults.object(forKey: "prayerMethod") as? Int {
                 link += "&method=\(method)"
             }
             guard let url = URL(string: link),
@@ -110,15 +226,15 @@ final class AdhanManager: NSObject, ObservableObject {
 
                 if reminderOn {
                     add(&requests, id: "remind-\(offset)-\(name)",
-                        title: "\(name) in 5 minutes",
-                        body: "Get ready for prayer.",
+                        title: "\(tr(name)) \(tr("in 5 minutes"))",
+                        body: tr("Get ready for prayer."),
                         date: time.addingTimeInterval(-300),
                         sound: .default)
                 }
                 if adhanOn {
                     add(&requests, id: "adhan-\(offset)-\(name)",
-                        title: "It's time for \(name)",
-                        body: "Tap to hear the full athan.",
+                        title: "\(tr("Time to pray:")) \(tr(name))",
+                        body: tr("Tap to hear the full athan."),
                         date: time,
                         sound: soundReady
                             ? UNNotificationSound(named: UNNotificationSoundName(soundName))
@@ -129,18 +245,18 @@ final class AdhanManager: NSObject, ObservableObject {
 
         if Task.isCancelled { return }
         guard !requests.isEmpty else {
-            status = "Couldn't load prayer times. Check your internet."
+            status = tr("Couldn't load prayer times. Check your internet.")
             return
         }
 
-        center.removeAllPendingNotificationRequests()
+        await removeScheduled()
         for request in requests.prefix(60) {
             if Task.isCancelled { return }
             try? await center.add(request)
         }
         status = adhanOn && !soundReady
-            ? "Scheduled, but the athan didn't download. Using the normal sound."
-            : "Notifications are scheduled."
+            ? tr("Scheduled, but the athan didn't download. Using the normal sound.")
+            : tr("Notifications are scheduled.")
     }
 
     private func add(_ list: inout [UNNotificationRequest], id: String, title: String,
@@ -211,13 +327,13 @@ final class AdhanManager: NSObject, ObservableObject {
             _ = try? await center.requestAuthorization(options: [.alert, .sound])
             let ready = await Self.prepareSound()
             var list: [UNNotificationRequest] = []
-            add(&list, id: "remind-test", title: "Prayer in 5 minutes", body: "Test",
+            add(&list, id: "remind-test", title: tr("Prayer in 5 minutes"), body: tr("Test"),
                 date: Date().addingTimeInterval(5), sound: .default)
-            add(&list, id: "adhan-test", title: "Athan test", body: "Tap to hear the full athan.",
+            add(&list, id: "adhan-test", title: tr("Athan test"), body: tr("Tap to hear the full athan."),
                 date: Date().addingTimeInterval(15),
                 sound: ready ? UNNotificationSound(named: UNNotificationSoundName(soundName)) : .default)
             for request in list { try? await center.add(request) }
-            status = "Test sent. Lock your phone now."
+            status = tr("Test sent. Lock your phone now.")
         }
     }
 }
@@ -279,26 +395,35 @@ struct AdhanSettingsSection: View {
     @AppStorage(reminderKey) private var reminder = false
     @AppStorage(adhanKey) private var adhan = false
 
-    private let gold = Color(red: 0.83, green: 0.69, blue: 0.22)
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Prayer notifications").font(.headline).foregroundColor(gold)
-            Toggle("Reminder 5 minutes before", isOn: $reminder)
-            Toggle("Athan at prayer time", isOn: $adhan)
-            HStack {
-                Button("Test") { manager.test() }
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 8) {
+                Image(systemName: "bell.badge.fill")
+                    .foregroundStyle(Theme.goldGradient)
+                Text(tr("Prayer notifications").uppercased())
+                    .font(.system(size: 12, weight: .semibold))
+                    .kerning(2)
+                    .foregroundColor(Theme.gold.opacity(0.9))
                 Spacer()
-                Button("Stop athan") { manager.stopAdhan() }
+            }
+            Toggle(tr("Reminder 5 minutes before"), isOn: $reminder)
+            Toggle(tr("Athan at prayer time"), isOn: $adhan)
+            HStack {
+                Button(tr("Test")) { manager.test() }
+                Spacer()
+                Button(tr("Stop athan")) { manager.stopAdhan() }
             }
             .buttonStyle(.bordered)
             if !manager.status.isEmpty {
-                Text(manager.status).font(.footnote).foregroundColor(.secondary)
+                Text(manager.status)
+                    .font(.footnote)
+                    .foregroundColor(Theme.cream.opacity(0.7))
             }
         }
-        .tint(gold)
-        .padding()
-        .background(RoundedRectangle(cornerRadius: 16).fill(gold.opacity(0.08)))
+        .foregroundColor(Theme.cream)
+        .tint(Theme.gold)
+        .padding(18)
+        .luxuryCard()
         .onChange(of: reminder) { _ in manager.refresh() }
         .onChange(of: adhan) { _ in manager.refresh() }
     }
@@ -308,6 +433,8 @@ struct AdhanSettingsSection: View {
 
 private struct AdhanRefresher: ViewModifier {
     @Environment(\.scenePhase) private var phase
+    @ObservedObject private var settings = AppSettings.shared
+    @AppStorage("prayerMethod") private var method = 3
 
     func body(content: Content) -> some View {
         content
@@ -315,6 +442,8 @@ private struct AdhanRefresher: ViewModifier {
             .onChange(of: phase) { newPhase in
                 if newPhase == .active { AdhanManager.shared.refresh() }
             }
+            .onChange(of: settings.languageCode) { _ in AdhanManager.shared.refresh() }
+            .onChange(of: method) { _ in AdhanManager.shared.refresh() }
     }
 }
 

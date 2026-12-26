@@ -12,6 +12,7 @@ struct SettingsView: View {
                 LuxuryBackground()
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 18) {
+                        AdhanSettingsSection()
                         appearanceCard
                         languageCard
                         friendCard
