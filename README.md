@@ -32,3 +32,8 @@ To change the bundle ID, edit `PRODUCT_BUNDLE_IDENTIFIER` in `project.yml`.
 Do not put the key in the code or in the GitHub repo. Open the app, tap the gear on Home, paste the key
 (free at https://aistudio.google.com/apikey) and tap Save key. It is kept in the iOS Keychain on the phone.
 The model name in Settings defaults to `gemini-flash-latest`; change it there if Google renames models.
+
+## Hidayah tab, Liquid Glass and colour themes
+- New **Hidayah** tab: Qibla compass, Khatma planner, prayer tracker, morning and evening adhkar, Ramadan.
+- Floating glass tab bar and glass cards. Real Liquid Glass needs iOS 26 (the workflow builds on `macos-26`); older iPhones get frosted glass.
+- Settings > Appearance > Colour theme: Emerald, Royal Blue, Burgundy, Matte Black (all with gold).

@@ -12,7 +12,7 @@ struct SettingsView: View {
                 LuxuryBackground()
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 18) {
-                        AdhanSettingsSection()
+                        AdhanSettingsSection().id(settings.palette)
                         appearanceCard
                         languageCard
                         friendCard
@@ -24,6 +24,7 @@ struct SettingsView: View {
             }
             .navigationTitle(L("Settings"))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Theme.bgDark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(L("Done")) { dismiss() }
@@ -77,9 +78,52 @@ struct SettingsView: View {
                     .buttonStyle(PressableStyle())
                 }
             }
+
+            GoldRule().padding(.vertical, 2)
+
+            Text(L("Colour theme"))
+                .font(.serif(17, .semibold))
+                .foregroundColor(Theme.cream)
+
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                ForEach(Palette.allCases) { option in
+                    paletteButton(option)
+                }
+            }
         }
         .padding(18)
         .luxuryCard()
+    }
+
+    private func paletteButton(_ option: Palette) -> some View {
+        let selected = settings.palette == option
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        return Button {
+            Haptics.tap()
+            withAnimation(.easeInOut(duration: 0.4)) { settings.palette = option }
+        } label: {
+            HStack(spacing: 10) {
+                Circle()
+                    .fill(LinearGradient(colors: [Color(hex: option.dark.cardTop), Color(hex: option.dark.bgDark)],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .frame(width: 32, height: 32)
+                    .overlay(Circle().stroke(Color(hex: 0xD4AF37), lineWidth: 2))
+                Text(option.title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(Theme.cream)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
+                if selected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(Theme.goldGradient)
+                }
+            }
+            .padding(10)
+            .background(shape.fill(Theme.gold.opacity(selected ? 0.20 : 0.06)))
+            .overlay(shape.stroke(Theme.gold.opacity(selected ? 0.9 : 0.25), lineWidth: 1))
+        }
+        .buttonStyle(PressableStyle())
     }
 
     // MARK: Language

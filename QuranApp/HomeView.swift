@@ -16,7 +16,6 @@ struct HomeView: View {
                     VStack(spacing: 22) {
                         header
                         mainContent
-                        ExtrasCard()
                         if lastRead > 0 && !lastReadName.isEmpty {
                             continueCard
                         }
@@ -26,6 +25,7 @@ struct HomeView: View {
                     .padding(.bottom, 40)
                 }
             }
+            .tabBarSpace()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: SurahRoute.self) { SurahView(route: $0) }
         }
@@ -75,8 +75,7 @@ struct HomeView: View {
                 Image(systemName: "slider.horizontal.3")
                     .foregroundColor(Theme.gold)
                     .padding(12)
-                    .background(Circle().fill(Theme.card))
-                    .overlay(Circle().stroke(Theme.gold.opacity(0.4), lineWidth: 1))
+                    .glassCircle()
             }
             Button {
                 Haptics.tap()
@@ -85,8 +84,7 @@ struct HomeView: View {
                 Image(systemName: "gearshape.fill")
                     .foregroundColor(Theme.gold)
                     .padding(12)
-                    .background(Circle().fill(Theme.card))
-                    .overlay(Circle().stroke(Theme.gold.opacity(0.4), lineWidth: 1))
+                    .glassCircle()
             }
         }
         .fadeUp()

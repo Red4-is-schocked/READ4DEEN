@@ -29,6 +29,7 @@ struct DhikrView: View {
                     .padding(.bottom, 24)
                 }
             }
+            .tabBarSpace()
             .navigationTitle(L("Dhikr"))
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -65,10 +66,7 @@ struct DhikrView: View {
                 .foregroundColor(selected ? Theme.onGold : Theme.cream)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
-                .background(
-                    Capsule().fill(selected ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.card))
-                )
-                .overlay(Capsule().stroke(Theme.gold.opacity(selected ? 0 : 0.35), lineWidth: 1))
+                .glassPill(selected: selected)
         }
         .buttonStyle(PressableStyle())
     }
@@ -87,7 +85,7 @@ struct DhikrView: View {
                             .foregroundColor(selected ? Theme.goldLight : Theme.cream.opacity(0.8))
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
-                            .background(Capsule().fill(selected ? Theme.gold.opacity(0.18) : Theme.card))
+                            .liquidGlass(in: Capsule(), tint: selected ? Theme.gold.opacity(0.35) : Theme.cardTop.opacity(0.35))
                             .overlay(Capsule().stroke(Theme.gold.opacity(selected ? 0.9 : 0.25), lineWidth: 1))
                     }
                     .buttonStyle(PressableStyle())

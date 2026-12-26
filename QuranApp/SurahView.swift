@@ -37,6 +37,7 @@ struct SurahView: View {
                 }
             }
         }
+        .tabBarSpace()
         .navigationTitle(route.englishName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

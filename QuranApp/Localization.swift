@@ -5,7 +5,7 @@ enum Localizer {
     static var code = "en"
 
     static func t(_ key: String) -> String {
-        Strings.table[code]?[key] ?? key
+        Strings.table[code]?[key] ?? Strings.hidayah[code]?[key] ?? key
     }
 }
 
@@ -16,6 +16,105 @@ func L(_ key: String) -> String {
 enum Strings {
     static let table: [String: [String: String]] = [
         "ar": arabic, "fr": french, "tr": turkish, "ur": urdu, "id": indonesian
+    ]
+
+    // MARK: Hidayah tab and colour themes
+    static let hidayah: [String: [String: String]] = [
+        "ar": [
+            "Hidayah": "هداية",
+            "Tools for your day": "أدوات ليومك",
+            "Qibla compass": "بوصلة القبلة",
+            "Find the direction of prayer": "اعرف اتجاه الصلاة",
+            "Khatma planner": "مخطط الختمة",
+            "Plan finishing the Quran": "خطط لختم القرآن",
+            "Prayer tracker": "متابعة الصلاة",
+            "Keep your daily streak": "حافظ على مواظبتك اليومية",
+            "Morning & evening adhkar": "أذكار الصباح والمساء",
+            "Remembrance with a counter": "الذكر مع عدّاد",
+            "Ramadan": "رمضان",
+            "Suhoor, iftar and fasting days": "السحور والإفطار وأيام الصيام",
+            "Colour theme": "لون التطبيق",
+            "Emerald": "زمردي",
+            "Royal Blue": "أزرق ملكي",
+            "Burgundy": "عنابي",
+            "Matte Black": "أسود مطفي"
+        ],
+        "fr": [
+            "Hidayah": "Hidayah",
+            "Tools for your day": "Des outils pour votre journée",
+            "Qibla compass": "Boussole Qibla",
+            "Find the direction of prayer": "Trouvez la direction de la prière",
+            "Khatma planner": "Planificateur de Khatma",
+            "Plan finishing the Quran": "Planifiez la lecture complète du Coran",
+            "Prayer tracker": "Suivi des prières",
+            "Keep your daily streak": "Gardez votre série quotidienne",
+            "Morning & evening adhkar": "Adhkar du matin et du soir",
+            "Remembrance with a counter": "Invocations avec compteur",
+            "Ramadan": "Ramadan",
+            "Suhoor, iftar and fasting days": "Suhoor, iftar et jours de jeûne",
+            "Colour theme": "Thème de couleur",
+            "Emerald": "Émeraude",
+            "Royal Blue": "Bleu royal",
+            "Burgundy": "Bordeaux",
+            "Matte Black": "Noir mat"
+        ],
+        "tr": [
+            "Hidayah": "Hidayet",
+            "Tools for your day": "Günlük araçlarınız",
+            "Qibla compass": "Kıble pusulası",
+            "Find the direction of prayer": "Namaz yönünü bulun",
+            "Khatma planner": "Hatim planlayıcı",
+            "Plan finishing the Quran": "Hatminizi planlayın",
+            "Prayer tracker": "Namaz takibi",
+            "Keep your daily streak": "Günlük serinizi koruyun",
+            "Morning & evening adhkar": "Sabah ve akşam zikirleri",
+            "Remembrance with a counter": "Sayaçlı zikir",
+            "Ramadan": "Ramazan",
+            "Suhoor, iftar and fasting days": "Sahur, iftar ve oruç günleri",
+            "Colour theme": "Renk teması",
+            "Emerald": "Zümrüt",
+            "Royal Blue": "Kraliyet mavisi",
+            "Burgundy": "Bordo",
+            "Matte Black": "Mat siyah"
+        ],
+        "ur": [
+            "Hidayah": "ہدایت",
+            "Tools for your day": "آپ کے دن کے لیے",
+            "Qibla compass": "قبلہ نما",
+            "Find the direction of prayer": "نماز کی سمت معلوم کریں",
+            "Khatma planner": "ختم قرآن منصوبہ",
+            "Plan finishing the Quran": "قرآن مکمل کرنے کا منصوبہ",
+            "Prayer tracker": "نماز ٹریکر",
+            "Keep your daily streak": "روزانہ کا تسلسل برقرار رکھیں",
+            "Morning & evening adhkar": "صبح و شام کے اذکار",
+            "Remembrance with a counter": "کاؤنٹر کے ساتھ ذکر",
+            "Ramadan": "رمضان",
+            "Suhoor, iftar and fasting days": "سحری، افطار اور روزے",
+            "Colour theme": "رنگ",
+            "Emerald": "زمردی",
+            "Royal Blue": "شاہی نیلا",
+            "Burgundy": "عنابی",
+            "Matte Black": "میٹ سیاہ"
+        ],
+        "id": [
+            "Hidayah": "Hidayah",
+            "Tools for your day": "Alat untuk hari Anda",
+            "Qibla compass": "Kompas kiblat",
+            "Find the direction of prayer": "Temukan arah salat",
+            "Khatma planner": "Perencana khatam",
+            "Plan finishing the Quran": "Rencanakan khatam Al-Qur'an",
+            "Prayer tracker": "Pelacak salat",
+            "Keep your daily streak": "Jaga rutinitas harian",
+            "Morning & evening adhkar": "Dzikir pagi & petang",
+            "Remembrance with a counter": "Dzikir dengan penghitung",
+            "Ramadan": "Ramadan",
+            "Suhoor, iftar and fasting days": "Sahur, buka, dan hari puasa",
+            "Colour theme": "Tema warna",
+            "Emerald": "Zamrud",
+            "Royal Blue": "Biru royal",
+            "Burgundy": "Merah marun",
+            "Matte Black": "Hitam matte"
+        ]
     ]
 
     // MARK: Arabic

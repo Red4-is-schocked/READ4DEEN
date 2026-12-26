@@ -32,6 +32,7 @@ struct SurahListView: View {
                 LuxuryBackground()
                 content
             }
+            .tabBarSpace()
             .navigationTitle(L("Quran"))
             .navigationDestination(for: SurahRoute.self) { SurahView(route: $0) }
             .searchable(text: $query, prompt: L("Search surah"))
@@ -46,7 +47,7 @@ struct SurahListView: View {
                 }
             }
             .sheet(isPresented: $showSaved) {
-                BookmarksView().appEnvironment()
+                BookmarksView().appEnvironment().environment(\.tabBarSpace, 0)
             }
         }
         .task { await load() }

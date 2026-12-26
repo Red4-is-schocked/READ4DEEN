@@ -37,25 +37,73 @@ extension Font {
     }
 }
 
+/// The colour themes offered under Appearance. Gold stays the accent in all of them.
+enum Palette: String, CaseIterable, Identifiable {
+    case emerald, blue, burgundy, black
+    var id: String { rawValue }
+
+    static var current = Palette(rawValue: UserDefaults.standard.string(forKey: "palette") ?? "") ?? .emerald
+
+    struct Tone {
+        let bgDark, bgMid, card, cardTop, cardBottom, glow, text: UInt32
+    }
+
+    var title: String {
+        switch self {
+        case .emerald: return L("Emerald")
+        case .blue: return L("Royal Blue")
+        case .burgundy: return L("Burgundy")
+        case .black: return L("Matte Black")
+        }
+    }
+
+    var dark: Tone {
+        switch self {
+        case .emerald: return Tone(bgDark: 0x03150F, bgMid: 0x072A20, card: 0x0B3A2C, cardTop: 0x0E4535, cardBottom: 0x082A20, glow: 0x1F7A5A, text: 0xF5EFD9)
+        case .blue: return Tone(bgDark: 0x040B1F, bgMid: 0x0A1A44, card: 0x11285C, cardTop: 0x17336F, cardBottom: 0x0B1C45, glow: 0x2E5BD0, text: 0xF4F0DF)
+        case .burgundy: return Tone(bgDark: 0x1A0409, bgMid: 0x3A0A16, card: 0x4E1020, cardTop: 0x5E1428, cardBottom: 0x35091A, glow: 0xA3233F, text: 0xF8EEDD)
+        case .black: return Tone(bgDark: 0x0A0A0A, bgMid: 0x141414, card: 0x1C1C1C, cardTop: 0x232323, cardBottom: 0x141414, glow: 0x5A4A1E, text: 0xF3EEDF)
+        }
+    }
+
+    var light: Tone {
+        switch self {
+        case .emerald: return Tone(bgDark: 0xFBF6E6, bgMid: 0xF1E8CB, card: 0xFFFDF5, cardTop: 0xFFFFFB, cardBottom: 0xF5EDD3, glow: 0xBFD9C6, text: 0x0B3A2C)
+        case .blue: return Tone(bgDark: 0xF4F7FF, bgMid: 0xDFE7FA, card: 0xFFFFFF, cardTop: 0xFFFFFF, cardBottom: 0xE6ECFB, glow: 0xAFC3F5, text: 0x0D1F4F)
+        case .burgundy: return Tone(bgDark: 0xFFF6F2, bgMid: 0xF6E1DF, card: 0xFFFDFB, cardTop: 0xFFFFFF, cardBottom: 0xF9E8E4, glow: 0xEFB8BE, text: 0x4A0C1C)
+        case .black: return Tone(bgDark: 0xF7F5EF, bgMid: 0xECE8DC, card: 0xFFFFFF, cardTop: 0xFFFFFF, cardBottom: 0xF1EDE1, glow: 0xE3D3A3, text: 0x141414)
+        }
+    }
+}
+
 enum Theme {
-    // Every colour below has a dark value and a light value.
-    static let bgDark = Color.dynamic(dark: 0x03150F, light: 0xFBF6E6)
-    static let bgMid = Color.dynamic(dark: 0x072A20, light: 0xF1E8CB)
-    static let card = Color.dynamic(dark: 0x0B3A2C, light: 0xFFFDF5)
+    // Every colour has a dark value and a light value, taken from the chosen palette.
+    private static func pick(_ key: KeyPath<Palette.Tone, UInt32>) -> Color {
+        Color.dynamic(dark: Palette.current.dark[keyPath: key], light: Palette.current.light[keyPath: key])
+    }
+
+    private static func pickUI(_ key: KeyPath<Palette.Tone, UInt32>) -> UIColor {
+        UIColor.dynamic(dark: Palette.current.dark[keyPath: key], light: Palette.current.light[keyPath: key])
+    }
+
+    static var bgDark: Color { pick(\.bgDark) }
+    static var bgMid: Color { pick(\.bgMid) }
+    static var card: Color { pick(\.card) }
+    static var cardTop: Color { pick(\.cardTop) }
+    static var cardBottom: Color { pick(\.cardBottom) }
+    static var glowGreen: Color { pick(\.glow) }
+    static var cream: Color { pick(\.text) }
+
     static let gold = Color.dynamic(dark: 0xD4AF37, light: 0x8F6B10)
     static let goldLight = Color.dynamic(dark: 0xF2D98D, light: 0xA87F17)
     static let goldDeep = Color.dynamic(dark: 0xA67C1F, light: 0x6E4F0C)
-    static let cream = Color.dynamic(dark: 0xF5EFD9, light: 0x0B3A2C)
     /// Text or icons that sit on top of a gold fill.
-    static let onGold = Color.dynamic(dark: 0x03150F, light: 0xFFF8E1)
+    static let onGold = Color.dynamic(dark: 0x0C0A04, light: 0xFFF8E1)
 
-    fileprivate static let uiBg = UIColor.dynamic(dark: 0x03150F, light: 0xFBF6E6)
+    fileprivate static var uiBg: UIColor { pickUI(\.bgDark) }
+    fileprivate static var uiCream: UIColor { pickUI(\.text) }
     fileprivate static let uiGold = UIColor.dynamic(dark: 0xD4AF37, light: 0x8F6B10)
-    fileprivate static let uiCream = UIColor.dynamic(dark: 0xF5EFD9, light: 0x0B3A2C)
 
-    static let cardTop = Color.dynamic(dark: 0x0E4535, light: 0xFFFFFB)
-    static let cardBottom = Color.dynamic(dark: 0x082A20, light: 0xF5EDD3)
-    static let glowGreen = Color.dynamic(dark: 0x1F7A5A, light: 0xBFD9C6)
     static let shadow = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
         ? UIColor.black.withAlphaComponent(0.35)
         : UIColor.black.withAlphaComponent(0.10) })
@@ -105,37 +153,50 @@ enum Theme {
 }
 
 struct LuxuryBackground: View {
+    @ObservedObject private var settings = AppSettings.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var drift = false
+
     var body: some View {
         ZStack {
             LinearGradient(colors: [Theme.bgMid, Theme.bgDark], startPoint: .top, endPoint: .bottom)
-            RadialGradient(colors: [Theme.gold.opacity(0.14), Color.clear],
-                           center: .topTrailing, startRadius: 10, endRadius: 380)
-            RadialGradient(colors: [Theme.glowGreen.opacity(0.25), Color.clear],
-                           center: .bottomLeading, startRadius: 10, endRadius: 420)
+            // Slow moving lights give the glass something to bend.
+            orb(Theme.gold.opacity(0.24), size: 340, x: drift ? 100 : 160, y: drift ? -310 : -240)
+            orb(Theme.glowGreen.opacity(0.50), size: 380, x: drift ? -160 : -90, y: drift ? 90 : 210)
+            orb(Theme.goldDeep.opacity(0.20), size: 280, x: drift ? 140 : 50, y: drift ? 340 : 270)
         }
         .ignoresSafeArea()
+        .onAppear { if !reduceMotion { drift = true } }
+    }
+
+    private func orb(_ color: Color, size: CGFloat, x: CGFloat, y: CGFloat) -> some View {
+        Circle()
+            .fill(RadialGradient(colors: [color, Color.clear], center: .center,
+                                 startRadius: 0, endRadius: size / 2))
+            .frame(width: size, height: size)
+            .offset(x: x, y: y)
+            .animation(.easeInOut(duration: 9).repeatForever(autoreverses: true), value: drift)
+            .allowsHitTesting(false)
     }
 }
 
 struct LuxuryCard: ViewModifier {
     var radius: CGFloat = 22
+    @ObservedObject private var settings = AppSettings.shared
 
     func body(content: Content) -> some View {
-        content.background(
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(LinearGradient(colors: [Theme.cardTop.opacity(0.95),
-                                              Theme.cardBottom.opacity(0.95)],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay(
-                    RoundedRectangle(cornerRadius: radius, style: .continuous)
-                        .strokeBorder(LinearGradient(colors: [Theme.goldLight.opacity(0.8),
-                                                              Theme.gold.opacity(0.15),
-                                                              Theme.goldDeep.opacity(0.5)],
-                                                     startPoint: .topLeading, endPoint: .bottomTrailing),
-                                      lineWidth: 1)
-                )
-                .shadow(color: Theme.shadow, radius: 14, x: 0, y: 8)
-        )
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        content
+            .liquidGlass(in: shape, tint: Theme.cardTop.opacity(0.45))
+            .overlay(
+                shape
+                    .strokeBorder(LinearGradient(colors: [Theme.goldLight.opacity(0.75),
+                                                          Theme.gold.opacity(0.12),
+                                                          Theme.goldDeep.opacity(0.45)],
+                                                 startPoint: .topLeading, endPoint: .bottomTrailing),
+                                  lineWidth: 1)
+                    .allowsHitTesting(false)
+            )
     }
 }
 
@@ -220,6 +281,7 @@ struct GoldButton: View {
                 .padding(.horizontal, 26)
                 .padding(.vertical, 12)
                 .background(Capsule().fill(Theme.goldGradient))
+                .overlay(Gloss())
         }
         .buttonStyle(PressableStyle())
     }

@@ -11,32 +11,103 @@ private func dayKey(_ d: Date = Date(), _ format: String = "yyyy-MM-dd") -> Stri
 }
 private let five = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
 
-struct ExtrasCard: View {
-    @EnvironmentObject private var prayer: PrayerStore
-    @State private var open = false
+// MARK: - Hidayah tab
+
+struct HidayahView: View {
     var body: some View {
-        Button { open = true } label: {
-            Label("More: Qibla, Ramadan & more", systemImage: "sparkles")
-                .foregroundColor(Theme.cream).frame(maxWidth: .infinity).padding(18).luxuryCard()
-        }
-        .sheet(isPresented: $open) {
-            NavigationStack {
-                List {
-                    NavigationLink("Qibla compass") { QiblaView() }
-                    NavigationLink("Khatma planner") { KhatmaView() }
-                    NavigationLink("Prayer tracker") { TrackerView() }
-                    NavigationLink("Morning & evening adhkar") { AdhkarView() }
-                    NavigationLink("Ramadan") { RamadanView() }
+        NavigationStack {
+            ZStack {
+                LuxuryBackground()
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 14) {
+                        VStack(spacing: 6) {
+                            Text("هِدَايَة")
+                                .font(.system(size: 46, weight: .bold))
+                                .foregroundStyle(Theme.goldGradient)
+                            Text(L("Tools for your day"))
+                                .font(.serif(16, .medium))
+                                .foregroundColor(Theme.cream.opacity(0.75))
+                            GoldRule().padding(.horizontal, 60)
+                        }
+                        .padding(.vertical, 8)
+                        .fadeUp()
+
+                        NavigationLink { QiblaView() } label: {
+                            tile("Qibla compass", "Find the direction of prayer", "location.north.line.fill")
+                        }
+                        .buttonStyle(PressableStyle())
+                        NavigationLink { KhatmaView() } label: {
+                            tile("Khatma planner", "Plan finishing the Quran", "book.closed.fill")
+                        }
+                        .buttonStyle(PressableStyle())
+                        NavigationLink { TrackerView() } label: {
+                            tile("Prayer tracker", "Keep your daily streak", "checkmark.seal.fill")
+                        }
+                        .buttonStyle(PressableStyle())
+                        NavigationLink { AdhkarView() } label: {
+                            tile("Morning & evening adhkar", "Remembrance with a counter", "sun.and.horizon.fill")
+                        }
+                        .buttonStyle(PressableStyle())
+                        NavigationLink { RamadanView() } label: {
+                            tile("Ramadan", "Suhoor, iftar and fasting days", "moon.stars.fill")
+                        }
+                        .buttonStyle(PressableStyle())
+                    }
+                    .padding(16)
                 }
-                .navigationTitle("More")
-                .toolbar { Button("Done") { open = false } }
             }
-            .environmentObject(prayer)
-            .appEnvironment()
-            .environmentObject(AppSettings.shared)
+            .tabBarSpace()
+            .navigationTitle(L("Hidayah"))
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
+
+    private func tile(_ title: String, _ subtitle: String, _ icon: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon)
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundColor(Theme.onGold)
+                .frame(width: 52, height: 52)
+                .background(Circle().fill(Theme.goldGradient))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(L(title))
+                    .font(.serif(18, .semibold))
+                    .foregroundColor(Theme.cream)
+                Text(L(subtitle))
+                    .font(.caption)
+                    .foregroundColor(Theme.cream.opacity(0.65))
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(Theme.gold)
+        }
+        .padding(16)
+        .luxuryCard(radius: 24)
+        .fadeUp()
+    }
 }
+
+private struct ToolScreen<Content: View>: View {
+    let title: String
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        ZStack {
+            LuxuryBackground()
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) { content() }
+                    .padding(16)
+            }
+        }
+        .tabBarSpace()
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Qibla
 
 final class Compass: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var heading: Double?
@@ -66,39 +137,146 @@ final class Compass: NSObject, ObservableObject, CLLocationManagerDelegate {
 
 struct QiblaView: View {
     @StateObject private var compass = Compass()
+    @ObservedObject private var bar = BarState.shared
+    @State private var dial = 0.0
+
+    private var aligned: Bool {
+        guard let q = compass.qibla, let h = compass.heading else { return false }
+        return abs(shortest(q - h)) < 5
+    }
+
+    private func shortest(_ angle: Double) -> Double {
+        var d = angle.truncatingRemainder(dividingBy: 360)
+        if d > 180 { d -= 360 }
+        if d < -180 { d += 360 }
+        return d
+    }
+
     var body: some View {
-        VStack(spacing: 30) {
-            if let q = compass.qibla, let h = compass.heading {
-                Image(systemName: "location.north.fill")
-                    .font(.system(size: 140)).foregroundColor(Theme.gold)
-                    .rotationEffect(.degrees(q - h))
-                Text("Hold the phone flat. The arrow points to the Qibla (\(Int(q))°).")
-            } else {
-                Text("Finding direction... Allow location access.")
+        ToolScreen(title: L("Qibla compass")) {
+            VStack(spacing: 20) {
+                Image(systemName: "arrowtriangle.down.fill")
+                    .font(.system(size: 28))
+                    .foregroundStyle(Theme.goldGradient)
+
+                ZStack {
+                    Circle()
+                        .stroke(Theme.gold.opacity(aligned ? 1 : 0.3), lineWidth: aligned ? 7 : 2)
+                        .shadow(color: Theme.gold.opacity(aligned ? 0.8 : 0), radius: 14)
+
+                    ZStack {
+                        ForEach(0..<72, id: \.self) { i in
+                            Capsule()
+                                .fill(Theme.cream.opacity(i % 18 == 0 ? 0.9 : 0.3))
+                                .frame(width: i % 18 == 0 ? 3 : 1.5, height: i % 18 == 0 ? 15 : 8)
+                                .offset(y: -122)
+                                .rotationEffect(.degrees(Double(i) * 5))
+                        }
+                        Text("N")
+                            .font(.serif(18, .bold))
+                            .foregroundColor(Theme.gold)
+                            .offset(y: -98)
+                        if let q = compass.qibla {
+                            Text("🕋")
+                                .font(.system(size: 38))
+                                .offset(y: -68)
+                                .rotationEffect(.degrees(q))
+                        }
+                    }
+                    .rotationEffect(.degrees(dial))
+
+                    Text(compass.qibla.map { "\(Int($0))°" } ?? "…")
+                        .font(.system(size: 26, weight: .bold, design: .rounded))
+                        .foregroundStyle(Theme.goldGradient)
+                }
+                .frame(width: 270, height: 270)
+                .padding(14)
+                .liquidGlass(in: Circle(), tint: Theme.cardTop.opacity(0.45))
+
+                Text(compass.qibla == nil || compass.heading == nil
+                     ? "Finding direction… Allow location access."
+                     : (aligned ? "You are facing the Qibla." : "Hold the phone flat and turn until the Kaaba is at the top."))
+                    .font(.serif(17, .semibold))
+                    .multilineTextAlignment(.center)
+                    .foregroundColor(Theme.cream)
+                Text("Keep away from metal and magnets.")
+                    .font(.footnote)
+                    .foregroundColor(Theme.cream.opacity(0.6))
             }
-            Text("Keep away from metal and magnets.").font(.footnote)
+            .padding(22)
+            .frame(maxWidth: .infinity)
+            .luxuryCard(radius: 30)
         }
-        .multilineTextAlignment(.center).padding()
         .onAppear { compass.start() }
         .onDisappear { compass.stop() }
+        .onReceive(bar.$tab) { tab in
+            if tab == .hidayah { compass.start() } else { compass.stop() }
+        }
+        .onChange(of: compass.heading) { heading in
+            guard let heading = heading else { return }
+            let current = -dial
+            withAnimation(.easeOut(duration: 0.2)) {
+                dial = -(current + shortest(heading - current))
+            }
+        }
+        .onChange(of: aligned) { if $0 { Haptics.success() } }
     }
 }
+
+// MARK: - Khatma
 
 struct KhatmaView: View {
     @AppStorage("khatmaDays") private var days = 30
     @AppStorage("khatmaPages") private var read = 0
+
+    private var goal: Int { (604 + days - 1) / days }
+
     var body: some View {
-        Form {
-            Stepper("Finish in \(days) days", value: $days, in: 5...365)
-            Text("Daily goal: \((604 + days - 1) / days) pages")
-            Stepper("Pages read: \(read)", value: $read, in: 0...604)
-            Button("Add today's goal") { read = min(604, read + (604 + days - 1) / days) }
-            ProgressView(value: Double(read), total: 604)
+        ToolScreen(title: L("Khatma planner")) {
+            ZStack {
+                Circle().stroke(Theme.gold.opacity(0.16), lineWidth: 14)
+                Circle()
+                    .trim(from: 0, to: Double(read) / 604)
+                    .stroke(Theme.goldGradient, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.spring(response: 0.6, dampingFraction: 0.85), value: read)
+                VStack(spacing: 4) {
+                    Text("\(read * 100 / 604)%")
+                        .font(.system(size: 44, weight: .bold, design: .rounded))
+                        .foregroundStyle(Theme.goldGradient)
+                    Text("\(read) / 604 pages")
+                        .font(.footnote)
+                        .foregroundColor(Theme.cream.opacity(0.7))
+                }
+            }
+            .frame(width: 210, height: 210)
+            .padding(24)
+            .frame(maxWidth: .infinity)
+            .luxuryCard(radius: 30)
+
+            VStack(spacing: 12) {
+                Stepper("Finish in \(days) days", value: $days, in: 5...365)
+                Stepper("Pages read: \(read)", value: $read, in: 0...604)
+                GoldRule()
+                Text("Daily goal: \(goal) pages")
+                    .font(.serif(20, .bold))
+                    .foregroundColor(Theme.cream)
+            }
+            .foregroundColor(Theme.cream)
+            .padding(18)
+            .luxuryCard()
+
+            GoldButton(title: "Add today's goal") {
+                Haptics.press()
+                read = min(604, read + goal)
+            }
             Button("Start again", role: .destructive) { read = 0 }
+                .font(.footnote.weight(.semibold))
         }
-        .navigationTitle("Khatma")
     }
 }
+
+// MARK: - Prayer tracker
 
 struct TrackerView: View {
     @AppStorage("prayed") private var saved = ""
@@ -112,23 +290,58 @@ struct TrackerView: View {
         }
         return count
     }
+
     var body: some View {
-        Form {
-            Text("Streak: \(streak) days")
+        let today = dayKey()
+        let count = five.filter { done.contains("\(today) \($0)") }.count
+
+        ToolScreen(title: L("Prayer tracker")) {
+            VStack(spacing: 8) {
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 40))
+                    .foregroundStyle(Theme.goldGradient)
+                Text("\(streak)")
+                    .font(.system(size: 54, weight: .bold, design: .rounded))
+                    .foregroundColor(Theme.cream)
+                Text("day streak · \(count) of 5 today")
+                    .font(.subheadline)
+                    .foregroundColor(Theme.cream.opacity(0.7))
+            }
+            .padding(22)
+            .frame(maxWidth: .infinity)
+            .luxuryCard(radius: 30)
+
             ForEach(five, id: \.self) { name in
-                let key = "\(dayKey()) \(name)"
-                Toggle(L(name), isOn: Binding(
-                    get: { done.contains(key) },
-                    set: { on in
-                        var s = done
-                        if on { s.insert(key) } else { s.remove(key) }
+                let key = "\(today) \(name)"
+                let isOn = done.contains(key)
+                Button {
+                    Haptics.press()
+                    var s = done
+                    if isOn { s.remove(key) } else { s.insert(key) }
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) {
                         saved = s.joined(separator: ",")
-                    }))
+                    }
+                } label: {
+                    HStack {
+                        Text(L(name))
+                            .font(.serif(19, .semibold))
+                            .foregroundColor(Theme.cream)
+                        Spacer()
+                        Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 28))
+                            .foregroundStyle(Theme.goldGradient)
+                            .scaleEffect(isOn ? 1.15 : 1)
+                    }
+                    .padding(18)
+                    .luxuryCard(radius: 20)
+                }
+                .buttonStyle(PressableStyle())
             }
         }
-        .navigationTitle("Prayer tracker")
     }
 }
+
+// MARK: - Adhkar
 
 struct AdhkarView: View {
     @State private var evening = Calendar.current.component(.hour, from: Date()) >= 15
@@ -143,27 +356,71 @@ struct AdhkarView: View {
          ("أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ", 100)]
         + (evening ? [("أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ", 3)] : [])
     }
-    var body: some View {
-        List {
-            Picker("Time", selection: $evening) {
-                Text("Morning").tag(false)
-                Text("Evening").tag(true)
-            }.pickerStyle(.segmented)
-            ForEach(list, id: \.0) { text, goal in
-                Button { counts[text] = min(goal, (counts[text] ?? 0) + 1) } label: {
-                    VStack(alignment: .trailing, spacing: 8) {
-                        Text(text).font(.title3).multilineTextAlignment(.trailing)
-                        Text("\(counts[text] ?? 0) / \(goal)").foregroundColor(Theme.gold)
-                    }.frame(maxWidth: .infinity, alignment: .trailing)
-                }.foregroundColor(.primary)
-            }
-            Toggle("Morning reminder (6:00)", isOn: $morningOn)
-            Toggle("Evening reminder (17:00)", isOn: $eveningOn)
+    private func period(_ title: String, _ value: Bool) -> some View {
+        Button {
+            Haptics.tap()
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { evening = value }
+        } label: {
+            Text(title)
+                .font(.serif(17, .semibold))
+                .foregroundColor(evening == value ? Theme.onGold : Theme.cream)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 11)
+                .glassPill(selected: evening == value)
         }
-        .navigationTitle("Adhkar")
+        .buttonStyle(PressableStyle())
+    }
+
+    var body: some View {
+        ToolScreen(title: L("Morning & evening adhkar")) {
+            HStack(spacing: 10) {
+                period("Morning", false)
+                period("Evening", true)
+            }
+
+            ForEach(list, id: \.0) { text, goal in
+                let count = counts[text] ?? 0
+                Button {
+                    guard count < goal else { return }
+                    counts[text] = count + 1
+                    if count + 1 == goal { Haptics.success() } else { Haptics.press() }
+                } label: {
+                    VStack(spacing: 14) {
+                        Text(text)
+                            .font(.system(size: 23))
+                            .lineSpacing(10)
+                            .multilineTextAlignment(.center)
+                            .foregroundColor(Theme.cream)
+                            .environment(\.layoutDirection, .rightToLeft)
+                            .frame(maxWidth: .infinity)
+                        ProgressView(value: Double(count), total: Double(goal))
+                            .tint(Theme.gold)
+                            .animation(.easeOut(duration: 0.2), value: count)
+                        HStack(spacing: 6) {
+                            if count == goal { Image(systemName: "checkmark.seal.fill") }
+                            Text("\(count) / \(goal)").monospacedDigit()
+                        }
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(Theme.goldGradient)
+                    }
+                    .padding(18)
+                    .luxuryCard(radius: 22)
+                }
+                .buttonStyle(PressableStyle())
+            }
+
+            VStack(spacing: 12) {
+                Toggle("Morning reminder (6:00)", isOn: $morningOn)
+                Toggle("Evening reminder (17:00)", isOn: $eveningOn)
+            }
+            .foregroundColor(Theme.cream)
+            .padding(18)
+            .luxuryCard()
+        }
         .onChange(of: morningOn) { remind("adhkar-am", hour: 6, on: $0) }
         .onChange(of: eveningOn) { remind("adhkar-pm", hour: 17, on: $0) }
     }
+
     private func remind(_ id: String, hour: Int, on: Bool) {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [id])
@@ -178,6 +435,8 @@ struct AdhkarView: View {
         }
     }
 }
+
+// MARK: - Ramadan
 
 struct RamadanView: View {
     @EnvironmentObject private var prayer: PrayerStore
@@ -202,30 +461,73 @@ struct RamadanView: View {
         return "Today's fast is over."
     }
     var body: some View {
-        Form {
+        ToolScreen(title: L("Ramadan")) {
             if now.month == 9 {
-                TimelineView(.periodic(from: Date(), by: 1)) { Text(next(at: $0.date)).font(.title2) }
-                Section("Fasting calendar") {
-                    ForEach(1...30, id: \.self) { day in
-                        let key = "\(now.year ?? 0)-\(day)"
-                        let done = Set(saved.split(separator: ",").map(String.init))
-                        Toggle("Day \(day)", isOn: Binding(
-                            get: { done.contains(key) },
-                            set: { on in
-                                var s = done
-                                if on { s.insert(key) } else { s.remove(key) }
-                                saved = s.joined(separator: ",")
-                            }))
+                TimelineView(.periodic(from: Date(), by: 1)) { context in
+                    Text(next(at: context.date))
+                        .font(.serif(24, .bold))
+                        .monospacedDigit()
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(Theme.goldGradient)
+                        .padding(24)
+                        .frame(maxWidth: .infinity)
+                        .luxuryCard(radius: 28)
+                }
+                VStack(spacing: 14) {
+                    Text("Fasting calendar")
+                        .font(.serif(18, .semibold))
+                        .foregroundColor(Theme.cream)
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 10) {
+                        ForEach(1...30, id: \.self) { day in
+                            dayButton(day)
+                        }
                     }
                 }
+                .padding(18)
+                .luxuryCard()
             } else {
-                Text("About \(daysLeft) days until Ramadan").font(.title2)
-                Text("The countdown to suhoor and iftar and the fasting calendar appear in Ramadan. The start depends on the moon sighting.")
+                VStack(spacing: 10) {
+                    Image(systemName: "moon.stars.fill")
+                        .font(.system(size: 46))
+                        .foregroundStyle(Theme.goldGradient)
+                    Text("\(daysLeft)")
+                        .font(.system(size: 66, weight: .bold, design: .rounded))
+                        .foregroundColor(Theme.cream)
+                    Text("days until Ramadan, about")
+                        .font(.serif(18, .semibold))
+                        .foregroundColor(Theme.cream)
+                    Text("The countdown to suhoor and iftar and the fasting calendar appear in Ramadan. The start depends on the moon sighting.")
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
+                        .foregroundColor(Theme.cream.opacity(0.65))
+                }
+                .padding(26)
+                .frame(maxWidth: .infinity)
+                .luxuryCard(radius: 30)
             }
         }
-        .navigationTitle("Ramadan")
         .task { await load() }
     }
+
+    private func dayButton(_ day: Int) -> some View {
+        let key = "\(now.year ?? 0)-\(day)"
+        let done = Set(saved.split(separator: ",").map(String.init))
+        let isOn = done.contains(key)
+        return Button {
+            Haptics.tap()
+            var s = done
+            if isOn { s.remove(key) } else { s.insert(key) }
+            saved = s.joined(separator: ",")
+        } label: {
+            Text("\(day)")
+                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .foregroundColor(isOn ? Theme.onGold : Theme.cream)
+                .frame(width: 42, height: 42)
+                .background(Circle().fill(isOn ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.gold.opacity(0.10))))
+        }
+        .buttonStyle(PressableStyle())
+    }
+
     private func load() async {
         UserDefaults.standard.removeObject(forKey: "ramadanTimes")
         let d = UserDefaults.standard
@@ -245,6 +547,8 @@ struct RamadanView: View {
     }
 }
 
+// MARK: - Tafsir
+
 private struct Tafsir: ViewModifier {
     let surah: Int, ayah: Int
     @State private var open = false
@@ -253,7 +557,13 @@ private struct Tafsir: ViewModifier {
         content
             .contextMenu { Button("Tafsir") { open = true } }
             .sheet(isPresented: $open) {
-                ScrollView { Text(text).font(.body).padding(24) }
+                ZStack {
+                    LuxuryBackground()
+                    ScrollView {
+                        Text(text).font(.body).foregroundColor(Theme.cream).padding(20)
+                            .luxuryCard().padding(16)
+                    }
+                }
                     .task { await load() }
             }
     }

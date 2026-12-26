@@ -1,41 +1,61 @@
 import SwiftUI
 
-enum AppTab: Hashable {
-    case home, quran, dhikr, quotes, friend
-}
-
 struct ContentView: View {
     @EnvironmentObject private var settings: AppSettings
+    @ObservedObject private var bar = BarState.shared
 
-    @State private var tab: AppTab = .home
+    @State private var visited: Set<AppTab> = [.home]
     @State private var quoteTrigger = 0
 
     var body: some View {
-        TabView(selection: $tab) {
-            HomeView()
-                .tabItem { Label(L("Home"), systemImage: "moon.stars.fill") }
-                .tag(AppTab.home)
-            SurahListView()
-                .tabItem { Label(L("Quran"), systemImage: "book.fill") }
-                .tag(AppTab.quran)
-            DhikrView()
-                .tabItem { Label(L("Dhikr"), systemImage: "circle.hexagongrid.fill") }
-                .tag(AppTab.dhikr)
-            QuoteView(trigger: quoteTrigger)
-                .tabItem { Label(L("Quotes"), systemImage: "quote.opening") }
-                .tag(AppTab.quotes)
-            FriendView()
-                .tabItem { Label("Rafiq", systemImage: "bubble.left.and.bubble.right.fill") }
-                .tag(AppTab.friend)
+        ZStack(alignment: .bottom) {
+            pages
+                // Rebuilding the pages makes every label and colour switch at once.
+                .id(settings.languageCode + settings.palette.rawValue)
+
+            if !bar.keyboard {
+                GlassTabBar()
+                    .padding(.bottom, 4)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
-        // Rebuilding the tab tree is what makes every label switch language at once.
-        .id(settings.languageCode)
-        .onChange(of: tab) { newTab in
+        .onChange(of: bar.tab) { newTab in
+            visited.insert(newTab)
             if newTab == .quotes { quoteTrigger += 1 }
         }
         .appEnvironment()
         .sheet(isPresented: $settings.showSettings) {
             SettingsView().appEnvironment()
+        }
+    }
+
+    /// Pages are created on first visit and then kept, so each tab remembers its place.
+    private var pages: some View {
+        ZStack {
+            ForEach(AppTab.allCases) { item in
+                if visited.contains(item) || bar.tab == item {
+                    let active = bar.tab == item
+                    page(item)
+                        .environment(\.tabBarSpace, bar.keyboard ? 0 : 74)
+                        .opacity(active ? 1 : 0)
+                        .offset(y: active ? 0 : 10)
+                        .allowsHitTesting(active)
+                        .accessibilityHidden(!active)
+                        .zIndex(active ? 1 : 0)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func page(_ item: AppTab) -> some View {
+        switch item {
+        case .home: HomeView()
+        case .quran: SurahListView()
+        case .dhikr: DhikrView()
+        case .quotes: QuoteView(trigger: quoteTrigger)
+        case .friend: FriendView()
+        case .hidayah: HidayahView()
         }
     }
 }

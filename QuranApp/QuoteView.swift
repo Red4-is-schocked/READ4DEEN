@@ -27,6 +27,7 @@ struct QuoteView: View {
                         .frame(maxHeight: .infinity)
                 }
             }
+            .tabBarSpace()
             .navigationTitle(L("Quotes"))
         }
         .task { if quote == nil { await loadNew() } }
@@ -60,7 +61,7 @@ struct QuoteView: View {
                                 .foregroundColor(mood == option ? Theme.onGold : Theme.cream)
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 9)
-                                .background(Capsule().fill(mood == option ? AnyShapeStyle(Theme.goldGradient) : AnyShapeStyle(Theme.card)))
+                                .glassPill(selected: mood == option)
                         }
                     }
                 }
@@ -173,8 +174,7 @@ struct QuoteView: View {
                     .scaleEffect(saved ? 1.15 : 1)
                     .animation(.spring(response: 0.35, dampingFraction: 0.5), value: saved)
                     .frame(width: 52, height: 52)
-                    .background(Circle().fill(Theme.card))
-                    .overlay(Circle().stroke(Theme.gold.opacity(0.4), lineWidth: 1))
+                    .glassCircle()
             }
             .buttonStyle(PressableStyle())
 
@@ -191,8 +191,7 @@ struct QuoteView: View {
                     .font(.system(size: 20))
                     .foregroundStyle(Theme.goldGradient)
                     .frame(width: 52, height: 52)
-                    .background(Circle().fill(Theme.card))
-                    .overlay(Circle().stroke(Theme.gold.opacity(0.4), lineWidth: 1))
+                    .glassCircle()
             }
         }
     }

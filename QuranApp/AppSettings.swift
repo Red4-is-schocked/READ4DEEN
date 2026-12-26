@@ -108,6 +108,14 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(theme.rawValue, forKey: "appTheme") }
     }
 
+    @Published var palette: Palette {
+        didSet {
+            defaults.set(palette.rawValue, forKey: "palette")
+            Palette.current = palette
+            Theme.applyAppearance()
+        }
+    }
+
     @Published var languageCode: String {
         didSet {
             defaults.set(languageCode, forKey: "appLanguage")
@@ -133,6 +141,8 @@ final class AppSettings: ObservableObject {
     private init() {
         let store = UserDefaults.standard
         theme = AppTheme(rawValue: store.string(forKey: "appTheme") ?? "") ?? .system
+
+        palette = Palette.current
 
         let saved = store.string(forKey: "appLanguage")
         let device = Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en"

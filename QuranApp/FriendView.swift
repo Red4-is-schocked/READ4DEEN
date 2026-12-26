@@ -56,6 +56,7 @@ struct FriendView: View {
                     setupCard
                 }
             }
+            .tabBarSpace()
             .navigationTitle("Rafiq")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -191,10 +192,7 @@ struct FriendView: View {
                 .foregroundColor(Theme.cream)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 12)
-                .background(
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .fill(Theme.card)
-                )
+                .liquidGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous), tint: Theme.cardTop.opacity(0.45))
                 .overlay(
                     RoundedRectangle(cornerRadius: 22, style: .continuous)
                         .stroke(Theme.gold.opacity(0.35), lineWidth: 1)
@@ -215,7 +213,6 @@ struct FriendView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(Theme.bgDark.opacity(0.96))
     }
 
     private var canSend: Bool {
@@ -245,6 +242,7 @@ struct MessageRow: View {
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
                             .fill(Theme.goldGradient)
                     )
+                    .shadow(color: Theme.gold.opacity(0.3), radius: 8, y: 4)
             }
         case .friend:
             HStack {
