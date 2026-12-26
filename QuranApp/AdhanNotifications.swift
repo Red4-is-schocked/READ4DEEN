@@ -4,15 +4,16 @@ import CoreLocation
 import AVFoundation
 
 // Athan audio from AlAdhan's server. Change this link to use another athan.
-private let adhanAudioURL = URL(string: "https://cdn.aladhan.com/audio/adhans/a1.mp3")!
+private var voice: String { UserDefaults.standard.string(forKey: "adhanVoice") ?? "a1" }
+private var adhanAudioURL: URL { URL(string: "https://cdn.aladhan.com/audio/adhans/\(voice).mp3")! }
 private let prayerNames = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
 private let reminderKey = "adhanReminderOn"
 private let adhanKey = "adhanSoundOn"
-private let soundName = "adhan29.caf"
+private var soundName: String { "adhan-\(voice).caf" }
 
-private let fullAdhanFile = FileManager.default
+private var fullAdhanFile: URL { FileManager.default
     .urls(for: .documentDirectory, in: .userDomainMask)[0]
-    .appendingPathComponent("adhan.mp3")
+    .appendingPathComponent("adhan-\(voice).mp3") }
 private let soundsFolder = FileManager.default
     .urls(for: .libraryDirectory, in: .userDomainMask)[0]
     .appendingPathComponent("Sounds")
@@ -179,7 +180,7 @@ final class AdhanManager: NSObject, ObservableObject {
     private func removeScheduled() async {
         let ids = await center.pendingNotificationRequests()
             .map(\.identifier)
-            .filter { !$0.hasSuffix("-test") }
+            .filter { ($0.hasPrefix("remind-") || $0.hasPrefix("adhan-")) && !$0.hasSuffix("-test") }
         center.removePendingNotificationRequests(withIdentifiers: ids)
     }
 
@@ -220,7 +221,7 @@ final class AdhanManager: NSObject, ObservableObject {
                   let result = try? JSONDecoder().decode(TimingsResponse.self, from: data)
             else { break }
 
-            for name in prayerNames {
+            for name in prayerNames where !defaults.bool(forKey: "adhanOff-\(name)") {
                 guard let text = result.data.timings[name],
                       let time = iso.date(from: text) else { continue }
 
@@ -244,6 +245,7 @@ final class AdhanManager: NSObject, ObservableObject {
         }
 
         if Task.isCancelled { return }
+        if prayerNames.allSatisfy({ defaults.bool(forKey: "adhanOff-\($0)") }) { await removeScheduled() }
         guard !requests.isEmpty else {
             status = tr("Couldn't load prayer times. Check your internet.")
             return
@@ -394,6 +396,7 @@ struct AdhanSettingsSection: View {
     @ObservedObject private var manager = AdhanManager.shared
     @AppStorage(reminderKey) private var reminder = false
     @AppStorage(adhanKey) private var adhan = false
+    @AppStorage("adhanVoice") private var voiceID = "a1"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -408,6 +411,13 @@ struct AdhanSettingsSection: View {
             }
             Toggle(tr("Reminder 5 minutes before"), isOn: $reminder)
             Toggle(tr("Athan at prayer time"), isOn: $adhan)
+            Picker("Athan voice", selection: $voiceID) {
+                Text("Ahmad al-Nafees").tag("a1")
+                Text("Mishary Alafasy").tag("a9")
+                Text("Alafasy (second)").tag("a7")
+                Text("Mustafa Özcan").tag("a2")
+            }
+            ForEach(prayerNames, id: \.self) { PrayerSwitch(name: $0) }
             HStack {
                 Button(tr("Test")) { manager.test() }
                 Spacer()
@@ -426,6 +436,20 @@ struct AdhanSettingsSection: View {
         .luxuryCard()
         .onChange(of: reminder) { _ in manager.refresh() }
         .onChange(of: adhan) { _ in manager.refresh() }
+        .onChange(of: voiceID) { _ in manager.stopAdhan(); manager.refresh() }
+    }
+}
+
+private struct PrayerSwitch: View {
+    let name: String
+    @AppStorage private var off: Bool
+    init(name: String) {
+        self.name = name
+        _off = AppStorage(wrappedValue: false, "adhanOff-\(name)")
+    }
+    var body: some View {
+        Toggle(L(name), isOn: Binding(get: { !off }, set: { off = !$0 }))
+            .onChange(of: off) { _ in AdhanManager.shared.refresh() }
     }
 }
 

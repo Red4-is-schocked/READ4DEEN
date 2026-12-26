@@ -90,6 +90,7 @@ struct SurahView: View {
 
                     ForEach(rows) { row in
                         ayahView(row)
+                            .tafsir(surah: route.number, ayah: row.number)
                             .id(row.number)
                             .fadeUp()
                     }

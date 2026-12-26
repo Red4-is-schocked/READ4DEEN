@@ -16,6 +16,7 @@ struct HomeView: View {
                     VStack(spacing: 22) {
                         header
                         mainContent
+                        ExtrasCard()
                         if lastRead > 0 && !lastReadName.isEmpty {
                             continueCard
                         }
